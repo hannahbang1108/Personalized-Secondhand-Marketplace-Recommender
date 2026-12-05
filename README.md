@@ -23,7 +23,7 @@ Listings ──► 1. Condition from photos ──► 2. Hard constraints ──
 All AI methods are implemented from scratch in Python, NumPy, and PyTorch, with no pretrained models. See the **[project proposal](docs/proposal.md)** for the full methods, evaluation plan, and related work.
 
 ### What works so far
-- **Onboarding app:** a web form where the buyer enters their budget, transport modes, home address, pickup-trip limit, shopping list, and how much condition, seller trust, and brand matter to them (1 to 5). Every question is required.
+- **Onboarding app:** a web form where the buyer enters their name, budget, transport modes, home address, pickup-trip limit, shopping list, and how much condition, seller trust, and brand matter to them (1 to 5). Every question is required.
 - **Hard constraints:** the buyer's address is converted to coordinates with the free [US Census geocoder](https://geocoding.geo.census.gov/geocoder/). A listing is kept only if it is on the shopping list, costs no more than the budget, going there and back from home fits in the trip limit, and its one-way distance is within reach of the buyer's transport (see below). The app then shows how many listings are left for each item.
 - **Combination search:** once every item has at least one listing left, the app finds the best listing for each item (simulated annealing) and shows the total price, the pickup trip length, each chosen listing, and a suggested pickup order.
 - **Price and distance sliders:** two whole-number sliders (0 to 10) let the buyer choose how much total price and trip distance matter. Moving a slider reruns the search.
@@ -35,7 +35,7 @@ The buyer can use any of the modes they pick, so the farthest they can go one wa
 
 | Mode | Max one-way distance |
 |---|---|
-| Walk | 1.5 miles |
+| Walk | 3 miles |
 | Transit | 10 miles |
 | Car | No cap of its own; the buyer's trip limit already bounds it |
 
@@ -101,7 +101,7 @@ This writes four files to `data/`. The same `--seed` always produces the same da
 python -m streamlit run app.py
 ```
 
-This opens the app in your browser. The mock listings are scattered within 50 miles of downtown Boston, so use an address in that area, for example `1 City Hall Sq, Boston, MA` with a budget of 300, a trip limit of 30 miles, a shopping list of desk, sofa, and tv, and car selected as a transport mode (walk-only buyers only see listings within 1.5 miles, so they may have few or no matches). After you click "Find listings", the app shows the best combination, and the price and trip distance sliders below the listing counts change which combination it picks.
+This opens the app in your browser. The mock listings are scattered within 50 miles of downtown Boston, so use an address in that area, for example `1 City Hall Sq, Boston, MA` with a budget of 300, a trip limit of 30 miles, a shopping list of desk, sofa, and tv, and car selected as a transport mode (walk-only buyers only see listings within 3 miles, so they may have few or no matches). After you click "Find listings", the app shows the best combination, and the price and trip distance sliders below the listing counts change which combination it picks.
 
 Model training and the evaluation scripts will be added here as they are built.
 
@@ -118,6 +118,7 @@ Model training and the evaluation scripts will be added here as they are built.
 | `generate_mock_data.py` | Generates buyers, listings, and ratings, splits them for training and evaluation, and saves everything to `data/`. |
 | `requirements.txt` | Python packages to install. |
 | `docs/proposal.md` | Full project proposal. |
+| `cs5100 project_tracker.csv` | Team task tracker. |
 
 ### Generated data (`data/`)
 
