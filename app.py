@@ -86,16 +86,16 @@ if submitted:
                       trip_miles=trip_miles)
         candidates = filter_listings(buyer, (latitude, longitude), trip_miles,
                                      get_listings())
-        # the search needs at least one listing for every item
-        can_search = all(candidates.values())
+        # search over the items that have at least one listing
+        found = {item: options for item, options in candidates.items() if options}
         st.session_state.results = {
             "buyer": buyer,
             "matched_address": matched_address,
             "trip_miles": trip_miles,
             "candidates": candidates,
             # built once per submit so the route cache survives slider changes
-            "problem": (make_problem(buyer, (latitude, longitude), trip_miles, candidates)
-                        if can_search else None),
+            "problem": (make_problem(buyer, (latitude, longitude), trip_miles, found)
+                        if found else None),
         }
 
 if "results" in st.session_state:
@@ -109,13 +109,13 @@ if "results" in st.session_state:
     for item, options in results["candidates"].items():
         st.write(f"**{item}**: {len(options)} listings")
 
-    # the search needs at least one listing for every item
     missing = [item for item, options in results["candidates"].items() if not options]
     if missing:
         st.warning(f"No listings left for: {', '.join(missing)}. "
                    "Try raising your trip limit or your budget.")
-    else:
-        problem = results["problem"]
+
+    problem = results["problem"]
+    if problem is not None:
         home = (buyer.home_latitude, buyer.home_longitude)
 
         st.subheader("What should the search favor?")
