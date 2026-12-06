@@ -103,17 +103,22 @@ def get_random_neighbor(problem, state):
 
 # First-choice hill climbing on limit_violation: starts from the cheapest listing for each item
 # and keeps a random swap only if it reduces how far over the budget and trip limit the state is.
+# If it gets stuck, it tries again from a random state.
 # Returns a state within both limits, or None if it can't find one.
-def first_choice_hill_climbing(problem, max_steps=2000):
+def first_choice_hill_climbing(problem, max_steps=2000, restarts=20):
     current = tuple(min(range(len(listings)), key=lambda i: listings[i].price)
                     for listings in problem["listings_by_item"])
-    steps = 0
-    while limit_violation(problem, current) > 0 and steps < max_steps:
-        neighbor = get_random_neighbor(problem, current)
-        # keep whichever of the two is less over the limits
-        current = min([current, neighbor], key=lambda state: limit_violation(problem, state))
-        steps += 1
-    return current if limit_violation(problem, current) == 0 else None
+    for _ in range(restarts + 1):
+        steps = 0
+        while limit_violation(problem, current) > 0 and steps < max_steps:
+            neighbor = get_random_neighbor(problem, current)
+            # keep whichever of the two is less over the limits
+            current = min([current, neighbor], key=lambda state: limit_violation(problem, state))
+            steps += 1
+        if limit_violation(problem, current) == 0:
+            return current
+        current = tuple(random.randrange(len(listings)) for listings in problem["listings_by_item"])
+    return None
 
 # Simulated annealing - returns the best state found.
 def simulated_annealing(problem, s, T, d, min_temp=1e-4):
