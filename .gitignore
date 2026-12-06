@@ -16,3 +16,6 @@ data/raw/
 # OS files
 Thumbs.db
 .DS_Store
+
+# Prepared CNN images (made by prepare_cnn_data.py)
+data/cnn_images/

@@ -1,3 +1,7 @@
 numpy
 streamlit
 pytest
+pillow
+torch
+torchvision
+matplotlib
