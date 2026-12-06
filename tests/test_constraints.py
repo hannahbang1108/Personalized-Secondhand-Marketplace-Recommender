@@ -1,6 +1,5 @@
 import io
 import json
-import math
 
 import pytest
 
@@ -15,13 +14,9 @@ ALL_ITEMS = {item: category
              for item in items}
 
 
-# the point this many miles north of HOME
-def north(miles):
+# a point this many miles from HOME (negative goes the other way)
+def away(miles):
     return (HOME[0] + miles / 69.09, HOME[1])
-
-
-def east(miles):
-    return (HOME[0], HOME[1] + miles / (69.09 * math.cos(math.radians(HOME[0]))))
 
 
 def make_listing(item="desk", price=50.0, at=HOME):
@@ -84,7 +79,7 @@ def test_price_must_be_within_budget(price, kept):
 # the trip limit covers there AND back, so a 5 mile pickup is a 10 mile trip
 @pytest.mark.parametrize("trip_miles, kept", [(10.1, True), (9.9, False)])
 def test_round_trip_must_fit_trip_limit(trip_miles, kept):
-    assert is_kept(make_listing(at=north(5)), trip_miles=trip_miles) == kept
+    assert is_kept(make_listing(at=away(5)), trip_miles=trip_miles) == kept
 
 
 @pytest.mark.parametrize("transport, miles, kept", [
@@ -98,7 +93,7 @@ def test_round_trip_must_fit_trip_limit(trip_miles, kept):
     ([], 1, False),
 ])
 def test_transport_limits_how_far_a_pickup_can_be(transport, miles, kept):
-    assert is_kept(make_listing(at=east(miles)), transport=transport) == kept
+    assert is_kept(make_listing(at=away(miles)), transport=transport) == kept
 
 
 # app.py relies on every shopping list item staying a key, even with no matches

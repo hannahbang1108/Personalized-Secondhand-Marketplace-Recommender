@@ -25,9 +25,11 @@ All AI methods are implemented from scratch in Python, NumPy, and PyTorch, with 
 ### What works so far
 - **Onboarding app:** a web form where the buyer enters their name, budget, transport modes, home address, pickup-trip limit, shopping list, and how much condition, seller trust, and brand matter to them (1 to 5). Every question is required.
 - **Hard constraints:** the buyer's address is converted to coordinates with the free [US Census geocoder](https://geocoding.geo.census.gov/geocoder/). A listing is kept only if it is on the shopping list, costs no more than the budget, going there and back from home fits in the trip limit, and its one-way distance is within reach of the buyer's transport (see below). The app then shows how many listings are left for each item.
-- **Combination search:** once every item has at least one listing left, the app finds the best listing for each item (simulated annealing) and shows the total price, the pickup trip length, each chosen listing, and a suggested pickup order.
+- **Combination search:** the app finds the best listing for each item that has at least one listing left (simulated annealing) and shows the total price, the pickup trip length, each chosen listing, and a suggested pickup order. Items with no listings left are named in a warning, and the rest are still searched.
 - **Price and distance sliders:** two whole-number sliders (0 to 10) let the buyer choose how much total price and trip distance matter. Moving a slider reruns the search.
 - **Mock data:** simulated buyers, listings with realistic titles, and buyer ratings of listings for training the matching model.
+- **Evaluation:** `evaluate.py` compares the search with a lowest-price baseline and with trying every combination, on mock buyers.
+- **Tests:** pytest tests for the feature encoding, hard constraints, match scoring, and search.
 
 ### Transport limits
 
@@ -56,8 +58,9 @@ where `n` is the number of items on the shopping list.
 - **Trip:** `trip_share` runs from about 0 (shortest possible trip) to 1 (right at the trip limit). The trip is the shortest loop from home to every pickup and back, found by trying every pickup order.
 - **Why scaled:** putting the three terms on a similar 0 to 1 range makes the sliders visibly change the result, and multiplying price and trip by `n` keeps total match equivalent to average match, so slider values mean the same thing for any shopping list length.
 - **Hard limits:** the total price must stay within the budget and the full loop within the trip limit. A combination that breaks either is never taken. These use the real budget and trip limit, not the scaled values.
-- **Algorithm:** first-choice hill climbing starts from the cheapest listing for each item and finds a combination that satisfies both limits. Simulated annealing then improves it, accepting worse neighbors with probability e^((current − neighbor) / T) and cooling T by a constant factor each step. The starting temperature is set so about 80% of sampled worse moves are accepted at first.
+- **Algorithm:** first-choice hill climbing starts from the cheapest listing for each item and finds a combination that satisfies both limits; if it gets stuck, it restarts from random combinations (up to 20 times). Simulated annealing then improves it, accepting worse neighbors with probability e^((current − neighbor) / T) and cooling T by a constant factor each step. The starting temperature is set so about 80% of sampled worse moves are accepted at first.
 - **Sliders:** the slider value divided by 5 is the weight, so 5 (the default) is a weight of 1, 10 is a weight of 2, and 0 ignores that term. The search is seeded, so the same slider settings give the same answer.
+- **Known limitation:** annealing only moves between combinations that fit both limits, so it can miss a better group of combinations that is reachable only through one that breaks a limit. In a comparison with trying every combination on mock buyers, it found the best one for nearly all of them (see `evaluate.py`).
 
 ## 2. Setting Up the Environment
 
@@ -103,7 +106,23 @@ python -m streamlit run app.py
 
 This opens the app in your browser. The mock listings are scattered within 50 miles of downtown Boston, so use an address in that area, for example `1 City Hall Sq, Boston, MA` with a budget of 300, a trip limit of 30 miles, a shopping list of desk, sofa, and tv, and car selected as a transport mode (walk-only buyers only see listings within 3 miles, so they may have few or no matches). After you click "Find listings", the app shows the best combination, and the price and trip distance sliders below the listing counts change which combination it picks.
 
-Model training and the evaluation scripts will be added here as they are built.
+**Compare the search with the baselines:**
+
+```
+python evaluate.py
+```
+
+This takes about a minute. It prints averages over 60 mock buyers for simulated annealing and for picking the cheapest listing for each item (match score, total price, trip length, and how often each stays within the budget and trip limit). It also checks how often annealing finds the same answer as trying every combination, for shopping lists small enough to try. The match scores still come from `true_score` in `mock_buyers.py`, so treat them as preliminary until the matching model is added.
+
+**Run the tests:**
+
+```
+python -m pytest
+```
+
+Run this from the repo root. Use `python -m pytest`, not plain `pytest`, so the tests can import the project files. The tests need no internet connection; the address lookup is faked.
+
+Model training will be added here as it is built.
 
 ## 4. Code Organization
 
@@ -112,11 +131,13 @@ Model training and the evaluation scripts will be added here as they are built.
 | `app.py` | Streamlit app: onboarding form, the price and trip distance sliders, and the recommended combination. |
 | `constraints.py` | Step 2: address lookup, straight-line distances, and the hard-constraint filter (shopping list, budget, trip limit, transport reach). |
 | `search.py` | Step 4: builds the search problem, finds the shortest pickup loop, and runs hill climbing and simulated annealing to pick one listing per item. |
+| `evaluate.py` | Compares the search with a lowest-price baseline and with trying every combination. |
 | `schema.py` | Defines the `Listing` and `Buyer` formats and turns a listing into the feature vector the matching model uses. Every data source (mock now, real data later) must produce this format. |
 | `mock_listings.py` | Mock listings with realistic titles, prices, seller details, and locations. To be replaced by real listings later. |
 | `mock_buyers.py` | Simulated buyers: their onboarding answers, their true preferences, and their ratings of listings. |
 | `generate_mock_data.py` | Generates buyers, listings, and ratings, splits them for training and evaluation, and saves everything to `data/`. |
-| `requirements.txt` | Python packages to install. |
+| `requirements.txt` | Python packages to install (includes pytest). |
+| `tests/` | pytest tests: `test_schema.py` (feature encoding), `test_constraints.py` (distances, address lookup, filtering), `test_match_scoring.py` (the stand-in match scorer), and `test_search.py` (routes, energy, hill climbing, annealing, sliders). |
 | `docs/proposal.md` | Full project proposal. |
 | `cs5100 project_tracker.csv` | Team task tracker. |
 

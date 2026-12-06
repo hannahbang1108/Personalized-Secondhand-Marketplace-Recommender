@@ -1,6 +1,6 @@
 Title,Status,Owner,Deadline
 Set up GitHub repo,Done,Hannah,28-Oct
-Set up GitHub Projects board,Done,Everyone,28-Oct
+Set up GitHub Projects board,Done,Hannah,28-Oct
 Set up project tracker,Done,Tarun,28-Oct
 Generate mock listings (mock_listings.py),Done,Hannah,3-Nov
 Conceptualize schema.py,Done,Hannah,3-Nov
@@ -12,6 +12,7 @@ Switch mock data to 1-5 ratings with non-linear preferences,Done,Tarun,11-Nov
 Generate Boston locations from Census data,Done,Manav,11-Nov
 Calibrate ratings to Amazon review distribution,Done,Manav,11-Nov
 Geocode home address and compute pickup distances (constraints.py),Done,Hannah,13-Nov
+Hard constraints (constraints.py),Done,Hannah,13-Nov
 Replace input() onboarding with Streamlit form (app.py),Done,Hannah,13-Nov
 Download furniture-age dataset,Done,Tarun,13-Nov
 Prepare CNN images (prepare_cnn_data.py),Done,Tarun,13-Nov
@@ -24,7 +25,6 @@ Add neighbor move and hill climbing (search.py),Done,Hannah,14-Nov
 Build CNN model and training script,Done,Tarun,14-Nov
 Train CNN on HPC,Done,Tarun,14-Nov
 Build GP matching model,Done,Tarun,14-Nov
-Hard constraints (constraints.py),Done,Hannah,15-Nov
 Add transport-mode distance limits (constraints.py),Done,Hannah,15-Nov
 Simulated annealing search (search.py),Done,Hannah,15-Nov
 Add price and trip-distance sliders (app.py),Done,Hannah,15-Nov
@@ -36,7 +36,10 @@ Evaluate CNN on real test photos,In Progress,Tarun,24-Nov
 Generate seller fields from Avito stats,In Progress,Manav,25-Nov
 Neural network comparison,To Do,Manav,25-Nov
 Connect CNN and GP outputs to search and app,To Do,Everyone,3-Dec
-Test files on mock data with expected results,To Do,Hannah,5-Dec
+Test feature encoding (test_schema.py),Done,Hannah,5-Dec
+Test distances, address lookup and filtering (test_constraints.py),Done,Hannah,6-Dec
+Test stand-in match scorer (test_match_scoring.py),Done,Hannah,6-Dec
+Test routes, energy, hill climbing and annealing (test_search.py),Done,Hannah,6-Dec
 Repo cleanup and README,To Do,Everyone,11-Dec
 Write executive summary,To Do,Everyone,11-Dec
-Prepare walkthrough demo,To Do,Everyone,11-Dec
+Prepare for walkthrough demo,To Do,Everyone,11-Dec
