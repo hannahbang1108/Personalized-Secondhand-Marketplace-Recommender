@@ -1,11 +1,10 @@
-# Run all tests from the repo root with: python -m pytest
 import itertools
 import random
 
 import pytest
 
 from schema import Buyer, Listing, ITEMS_BY_CATEGORY
-from search import (make_problem, shortest_distance)
+from search import (energy, get_random_neighbor, limit_violation, make_problem, shortest_distance,)
 
 # every test buyer lives in downtown Boston
 HOME = (42.36, -71.06)
@@ -109,3 +108,34 @@ def test_picks_the_shortest_pickup_order():
 def test_route_is_cached():
     problem = tradeoff_problem()
     assert shortest_distance(problem, (0, 1)) is shortest_distance(problem, (0, 1))
+    
+
+# limits and energy
+
+# state (0, 0) costs $200 and is a 20 mi trip
+@pytest.mark.parametrize("budget, trip_limit, overage", [
+    (200, 40, 0),                  # exactly on budget is allowed
+    (160, 16, 40 / 160 + 4 / 16),  # over both, as a share of each limit
+])
+def test_limit_violation(budget, trip_limit, overage):
+    problem = tradeoff_problem(budget=budget, trip_limit=trip_limit)
+    assert limit_violation(problem, (0, 0)) == pytest.approx(overage)
+
+
+def test_energy_matches_hand_calculation():
+    # match = 1 + 1, price share = 1, trip share = (20 - 4) / 36
+    assert energy(tradeoff_problem(), (0, 0)) == pytest.approx(-2 + 2 * (1 + 16 / 36))
+
+
+# neighbors
+
+# every other listing of every item is reachable, and the state itself never is
+def test_neighbor_can_reach_every_other_listing():
+    problem = tradeoff_problem()
+    neighbors = {get_random_neighbor(problem, (1, 1)) for _ in range(200)}
+    assert neighbors == {(0, 1), (2, 1), (1, 0), (1, 2)}
+
+
+def test_neighbor_is_unchanged_when_nothing_can_swap():
+    problem = problem_for({"desk": [make_listing()]})
+    assert get_random_neighbor(problem, (0,)) == (0,)

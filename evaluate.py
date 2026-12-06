@@ -1,5 +1,4 @@
 # Compares the search with a lowest-price baseline and with trying every combination.
-# Run with: python evaluate.py
 import itertools
 import json
 import math
