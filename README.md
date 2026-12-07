@@ -60,7 +60,6 @@ where `n` is the number of items on the shopping list.
 - **Hard limits:** the total price must stay within the budget and the full loop within the trip limit. A combination that breaks either is never taken. These use the real budget and trip limit, not the scaled values.
 - **Algorithm:** first-choice hill climbing starts from the cheapest listing for each item and finds a combination that satisfies both limits; if it gets stuck, it restarts from random combinations (up to 20 times). Simulated annealing then improves it, accepting worse neighbors with probability e^((current − neighbor) / T) and cooling T by a constant factor each step. The starting temperature is set so about 80% of sampled worse moves are accepted at first.
 - **Sliders:** the slider value divided by 5 is the weight, so 5 (the default) is a weight of 1, 10 is a weight of 2, and 0 ignores that term. The search is seeded, so the same slider settings give the same answer.
-- **Known limitation:** annealing only moves between combinations that fit both limits, so it can miss a better group of combinations that is reachable only through one that breaks a limit. In a comparison with trying every combination on mock buyers, it found the best one for nearly all of them (see `evaluate.py`).
 
 ## 2. Setting Up the Environment
 

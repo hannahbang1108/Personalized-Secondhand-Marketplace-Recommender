@@ -4,7 +4,9 @@ import random
 import pytest
 
 from schema import Buyer, Listing, ITEMS_BY_CATEGORY
-from search import (energy, get_random_neighbor, limit_violation, make_problem, shortest_distance,)
+from search import (energy, first_choice_hill_climbing, get_random_neighbor,
+                    limit_violation, make_problem, shortest_distance,
+                    simulated_annealing, solve)
 
 # every test buyer lives in downtown Boston
 HOME = (42.36, -71.06)
@@ -139,3 +141,113 @@ def test_neighbor_can_reach_every_other_listing():
 def test_neighbor_is_unchanged_when_nothing_can_swap():
     problem = problem_for({"desk": [make_listing()]})
     assert get_random_neighbor(problem, (0,)) == (0,)
+
+
+# hill climbing
+
+def test_hill_climbing_starts_with_cheapest_listings():
+    assert first_choice_hill_climbing(tradeoff_problem()) == (1, 1)
+
+
+# the cheapest desk is too far, so it has to switch
+def test_hill_climbing_fixes_an_over_limit_start():
+    problem = problem_for({"desk": [make_listing(price=10, at=away(30)),
+                                    make_listing(price=20, at=away(5))]}, trip_limit=20)
+    assert first_choice_hill_climbing(problem) == (1,)
+
+
+# the cheap start is over the trip limit and no single swap helps (the farther pickup sets the trip),
+# so only a random restart can reach the two near listings
+def test_hill_climbing_restarts_when_stuck():
+    problem = problem_for({item: [make_listing(item, 10, at=away(20)), make_listing(item, 20, at=away(2))]
+                           for item in ["desk", "sofa"]}, trip_limit=10)
+    assert first_choice_hill_climbing(problem, restarts=0) is None
+    assert first_choice_hill_climbing(problem) == (1, 1)
+
+
+@pytest.mark.parametrize("limits", [{"budget": 30}, {"trip_limit": 3}])
+def test_no_answer_when_nothing_fits(limits):
+    problem = tradeoff_problem(**limits)
+    assert first_choice_hill_climbing(problem) is None
+    assert solve(problem) is None
+
+
+# annealing and solve
+
+@pytest.mark.parametrize("price_weight, trip_weight, expected", [
+    (0, 0, (0, 0)),  # best match
+    (2, 0, (1, 1)),  # cheapest
+    (0, 2, (2, 2)),  # closest
+])
+def test_sliders_change_the_recommendation(price_weight, trip_weight, expected):
+    assert solve(tradeoff_problem(price_weight, trip_weight), d=0.999) == expected
+
+
+# best match is over each limit, even with both sliders off
+@pytest.mark.parametrize("limits", [{"budget": 150}, {"trip_limit": 17}])
+def test_limits_override_the_sliders(limits):
+    problem = tradeoff_problem(0, 0, **limits)
+    best = solve(problem, d=0.999)
+    assert limit_violation(problem, best) == 0
+    assert best != (0, 0)
+
+
+def test_annealing_never_returns_worse_than_its_start():
+    problem = tradeoff_problem()
+    # very hot and short, so it wanders
+    best = simulated_annealing(problem, (2, 2), T=100, d=0.8)
+    assert energy(problem, best) <= energy(problem, (2, 2))
+
+
+def test_same_seed_gives_same_answer():
+    random.seed(5)
+    first = solve(tradeoff_problem(), d=0.999)
+    random.seed(5)
+    assert solve(tradeoff_problem(), d=0.999) == first
+
+
+# True if single swaps can get between any two states that fit the limits.
+def feasible_states_are_connected(problem):
+    unvisited = {s for s in all_states(problem) if limit_violation(problem, s) == 0}
+    stack = [unvisited.pop()] if unvisited else []
+    while stack:
+        state = stack.pop()
+        swaps = {s for s in unvisited if sum(a != b for a, b in zip(s, state)) == 1}
+        unvisited -= swaps
+        stack += swaps
+    return not unvisited
+
+
+# compare against trying every combination on small random problems
+@pytest.mark.parametrize("seed_number", range(12))
+def test_solve_against_exhaustive_search(seed_number):
+    rng = random.Random(seed_number)
+    candidates = {item: [make_listing(item, rng.uniform(10, 100),
+                                      rng.choice(["fair", "good", "like_new"]),
+                                      (HOME[0] + rng.uniform(-0.1, 0.1),
+                                       HOME[1] + rng.uniform(-0.1, 0.1)))
+                         for _ in range(4)]
+                  for item in ["desk", "sofa", "rug"]}
+    problem = problem_for(candidates, budget=180, trip_limit=30)
+    feasible = [s for s in all_states(problem) if limit_violation(problem, s) == 0]
+
+    best = solve(problem, d=0.999)
+
+    if not feasible:
+        assert best is None
+        return
+    assert best in feasible
+    # the exact best is only expected when annealing can reach every feasible state
+    if feasible_states_are_connected(problem):
+        assert energy(problem, best) == pytest.approx(min(energy(problem, s) for s in feasible))
+
+
+# Known limitation: every single swap between the two good pairs breaks the trip limit.
+@pytest.mark.xfail(strict=True, reason="annealing can't cross over-limit states")
+def test_solve_reaches_better_pair_across_town():
+    candidates = {item: [make_listing(item, 10, "fair", away(5)),
+                         make_listing(item, 50, "like_new", away(-5))]
+                  for item in ["desk", "sofa"]}
+    problem = problem_for(candidates, trip_limit=15)
+    problem["price_weight"] = problem["trip_weight"] = 0
+    assert solve(problem, d=0.999) == (1, 1)
