@@ -11,6 +11,7 @@ from search import make_problem, shortest_distance, solve
 ALL_ITEMS = {item: category
              for category, items in ITEMS_BY_CATEGORY.items()
              for item in items}
+MAX_ITEMS = 5  # the pickup route tries every order, so more items freezes the app
 
 st.set_page_config(page_title="Secondhand Recommender")
 
@@ -34,8 +35,8 @@ with st.form("onboarding"):
     trip_miles = st.number_input("Most miles you'd travel in total for one pickup trip "
                                  "(leaving from and returning home)",
                                  min_value=0.1, value=None)
-    items = st.multiselect("What's on your shopping list?", list(ALL_ITEMS),
-                           format_func=lambda i: f"{i} ({ALL_ITEMS[i]})")
+    items = st.multiselect(f"What's on your shopping list? (up to {MAX_ITEMS} items)", list(ALL_ITEMS),
+               max_selections=MAX_ITEMS, format_func=...)
 
     # used by the matching model (step 3)
     st.markdown("**How much does each of these matter to you?** "
