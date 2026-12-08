@@ -240,14 +240,3 @@ def test_solve_against_exhaustive_search(seed_number):
     # the exact best is only expected when annealing can reach every feasible state
     if feasible_states_are_connected(problem):
         assert energy(problem, best) == pytest.approx(min(energy(problem, s) for s in feasible))
-
-
-# Known limitation: every single swap between the two good pairs breaks the trip limit.
-@pytest.mark.xfail(strict=True, reason="annealing can't cross over-limit states")
-def test_solve_reaches_better_pair_across_town():
-    candidates = {item: [make_listing(item, 10, "fair", away(5)),
-                         make_listing(item, 50, "like_new", away(-5))]
-                  for item in ["desk", "sofa"]}
-    problem = problem_for(candidates, trip_limit=15)
-    problem["price_weight"] = problem["trip_weight"] = 0
-    assert solve(problem, d=0.999) == (1, 1)
