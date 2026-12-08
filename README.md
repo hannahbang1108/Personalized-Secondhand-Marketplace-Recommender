@@ -161,7 +161,7 @@ python gp_tests.py
 | `gp_matching.py` | Step 3: exact and sparse Gaussian process, from scratch in NumPy. |
 | `train_gp.py` | Tunes and evaluates the GP. |
 | `compare_sparse_gp.py` | Compares the sparse GP with the exact GP and saves the model the search uses. |
-| `match_scores.py` | Connects steps 1 and 3 to the search: the predicted match score and its uncertainty for each listing. |
+| `match_scores.py` | Connects steps 1 and 3 to the search: the predicted match score for each listing. |
 | `cnn_tests.py`, `gp_tests.py` | Quick checks for the CNN and the GP. |
 | `schema.py` | Defines the `Listing` and `Buyer` formats and turns a listing into the feature vector the matching model uses. Every data source (mock now, real data later) must produce this format. |
 | `mock_listings.py` | Mock listings with realistic titles, prices, seller details, and locations. To be replaced by real listings later. |
