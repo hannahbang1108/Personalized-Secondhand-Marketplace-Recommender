@@ -47,6 +47,7 @@ def plot_comp(rows, exact, results_dir):
     left.set_xscale("log")
     left.set_xlabel("inducing points (M)")
     left.set_ylabel("test RMSE")
+    left.set_title("Test error, sparse vs exact GP")
     left.legend()
 
     right.plot(sizes, [row["fit_seconds"] for row in rows], color=BLUE, marker="o", label="sparse GP fit")
@@ -57,6 +58,7 @@ def plot_comp(rows, exact, results_dir):
     right.set_yscale("log")
     right.set_xlabel("inducing points (M)")
     right.set_ylabel("seconds")
+    right.set_title("Run time, sparse vs exact GP")
     right.legend()
 
     figure.tight_layout()

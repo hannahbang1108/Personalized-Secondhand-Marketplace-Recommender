@@ -203,6 +203,7 @@ def plot_learn_curve(curve, guess_rmse, results_dir):
     left.set_xscale("log")
     left.set_xlabel("training ratings")
     left.set_ylabel("val RMSE")
+    left.set_title("GP error as training ratings grow")
     left.legend()
 
     right.plot(sizes, [point["fit_seconds"] for point in curve], color=BLUE, marker="o")
@@ -210,6 +211,7 @@ def plot_learn_curve(curve, guess_rmse, results_dir):
     right.set_yscale("log")
     right.set_xlabel("training ratings")
     right.set_ylabel("fit time (seconds)")
+    right.set_title("GP fit time as training ratings grow")
 
     figure.tight_layout()
     figure.savefig(os.path.join(results_dir, "learning_curve.png"), dpi=150)
