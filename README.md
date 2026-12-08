@@ -31,6 +31,16 @@ All AI methods are implemented from scratch in Python, NumPy, and PyTorch, with 
 - **Evaluation:** `evaluate.py` compares the search with a lowest-price baseline and with trying every combination, on mock buyers.
 - **Tests:** pytest tests for the feature encoding, hard constraints, match scoring, and search.
 
+### What we mean by condition
+
+Condition is how worn an item looks in its photos, not how old it is or what brand it is. We use three levels:
+
+- **Fair:** clear wear or damage, such as deep scratches, stains, tears, or broken parts
+- **Good:** normal signs of use, such as light scratches or scuffs
+- **Like new:** no visible wear
+
+Like new does not mean new, since every listing is secondhand. Looking clean is not enough either: dust or a messy room is not wear, but a stain that will not come off is. The CNN only judges what the photos show, so it is used for furniture and only when it is confident. Otherwise we use the seller's stated condition.
+
 ### Transport limits
 
 The buyer can use any of the modes they pick, so the farthest they can go one way is the limit of the most generous mode selected (for example, walk + transit gives 10 miles).
@@ -143,8 +153,8 @@ This needs the furniture photos in `data/raw/furniture_age/images/` (not in the 
 **Quick checks for the CNN and the GP:**
 
 ```
-python cnn_tests.py
-python gp_tests.py
+python -m tests.cnn_tests
+python -m tests.gp_tests
 ```
 
 ## 4. Code Organization
@@ -162,13 +172,12 @@ python gp_tests.py
 | `train_gp.py` | Tunes and evaluates the GP. |
 | `compare_sparse_gp.py` | Compares the sparse GP with the exact GP and saves the model the search uses. |
 | `match_scores.py` | Connects steps 1 and 3 to the search: the predicted match score for each listing. |
-| `cnn_tests.py`, `gp_tests.py` | Quick checks for the CNN and the GP. |
 | `schema.py` | Defines the `Listing` and `Buyer` formats and turns a listing into the feature vector the matching model uses. Every data source (mock now, real data later) must produce this format. |
 | `mock_listings.py` | Mock listings with realistic titles, prices, seller details, and locations. To be replaced by real listings later. |
 | `mock_buyers.py` | Simulated buyers: their onboarding answers, their true preferences, and their ratings of listings. |
 | `generate_mock_data.py` | Generates buyers, listings, and ratings, splits them for training and evaluation, and saves everything to `data/`. |
 | `requirements.txt` | Python packages to install (includes pytest). |
-| `tests/` | pytest tests: `test_schema.py` (feature encoding), `test_constraints.py` (distances, address lookup, filtering), `test_match_scoring.py` (the stand-in match scorer), and `test_search.py` (routes, energy, hill climbing, annealing, sliders). |
+| `tests/` | pytest tests: `test_schema.py` (feature encoding), `test_constraints.py` (distances, address lookup, filtering), `test_match_scoring.py` (the stand-in match scorer), and `test_search.py` (routes, energy, hill climbing, annealing, sliders). Also `cnn_tests.py` and `gp_tests.py`, quick checks for the CNN and the GP that are run on their own (see above). |
 | `docs/proposal.md` | Full project proposal. |
 | `cs5100 project_tracker.csv` | Team task tracker. |
 
