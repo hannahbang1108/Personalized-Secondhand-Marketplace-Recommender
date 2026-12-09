@@ -1,0 +1,588 @@
+{
+  "settings": {
+    "buyer_length": 1.5625,
+    "listing_length": 2.5,
+    "signal_variance": 3.90625,
+    "noise_variance": 0.625
+  },
+  "results": {
+    "val": {
+      "count": 1361,
+      "rmse": 0.7852011956766167,
+      "rmse_guess_average": 1.2029242850623605,
+      "correlation_with_ratings": 0.7577371635678961,
+      "correlation_with_true_scores": 0.8947037877980502,
+      "ndcg": 0.9677945959630583,
+      "ndcg_random_order": 0.8558388680101263,
+      "inside_50_interval": 0.5510653930933137,
+      "inside_90_interval": 0.9052167523879501
+    },
+    "test": {
+      "count": 2584,
+      "rmse": 0.77450795189167,
+      "rmse_guess_average": 1.2207737495054474,
+      "correlation_with_ratings": 0.773136800105702,
+      "correlation_with_true_scores": 0.8979435913983488,
+      "ndcg": 0.9652736682017492,
+      "ndcg_random_order": 0.8023430665376197,
+      "inside_50_interval": 0.5421826625386997,
+      "inside_90_interval": 0.9024767801857585
+    },
+    "cold_start_no_ratings": {
+      "count": 3200,
+      "rmse": 0.7554147810236136,
+      "rmse_guess_average": 1.2418501127968626,
+      "correlation_with_ratings": 0.793777135425651,
+      "correlation_with_true_scores": 0.9047310532797244,
+      "ndcg": 0.9323518392932229,
+      "ndcg_random_order": 0.515903148006955,
+      "inside_50_interval": 0.5671875,
+      "inside_90_interval": 0.9109375
+    }
+  },
+  "learning_curve": [
+    {
+      "train_ratings": 250,
+      "val_rmse": 0.8407733635518566,
+      "fit_seconds": 0.08044576644897461
+    },
+    {
+      "train_ratings": 500,
+      "val_rmse": 0.8323896521407096,
+      "fit_seconds": 0.14546585083007812
+    },
+    {
+      "train_ratings": 1000,
+      "val_rmse": 0.8087053081278431,
+      "fit_seconds": 0.28547096252441406
+    },
+    {
+      "train_ratings": 2000,
+      "val_rmse": 0.7958183543238178,
+      "fit_seconds": 0.6038064956665039
+    },
+    {
+      "train_ratings": 4000,
+      "val_rmse": 0.7936018560704761,
+      "fit_seconds": 1.6775519847869873
+    },
+    {
+      "train_ratings": 8855,
+      "val_rmse": 0.7852011956766045,
+      "fit_seconds": 11.931479692459106
+    }
+  ],
+  "cold_start": [
+    {
+      "count": 2400,
+      "rmse": 0.7594867690343077,
+      "rmse_guess_average": 1.2459884210679635,
+      "correlation_with_ratings": 0.7925868820818897,
+      "correlation_with_true_scores": 0.9042243112418488,
+      "ndcg": 0.9297599617412814,
+      "ndcg_random_order": 0.5402788806915598,
+      "inside_50_interval": 0.5620833333333334,
+      "inside_90_interval": 0.9108333333333334,
+      "known_ratings_per_buyer": 0
+    },
+    {
+      "count": 2400,
+      "rmse": 0.7597301993936106,
+      "rmse_guess_average": 1.2460464811798972,
+      "correlation_with_ratings": 0.7923981821978504,
+      "correlation_with_true_scores": 0.904284966604402,
+      "ndcg": 0.9299963544086658,
+      "ndcg_random_order": 0.5366974023362658,
+      "inside_50_interval": 0.5620833333333334,
+      "inside_90_interval": 0.9120833333333334,
+      "known_ratings_per_buyer": 5
+    },
+    {
+      "count": 2400,
+      "rmse": 0.7597150757761764,
+      "rmse_guess_average": 1.2459415761669939,
+      "correlation_with_ratings": 0.7923818910717465,
+      "correlation_with_true_scores": 0.9037545037427464,
+      "ndcg": 0.9292825360001483,
+      "ndcg_random_order": 0.5403427917504204,
+      "inside_50_interval": 0.5633333333333334,
+      "inside_90_interval": 0.9095833333333333,
+      "known_ratings_per_buyer": 10
+    }
+  ],
+  "settings_search": [
+    {
+      "settings": {
+        "buyer_length": 0.5,
+        "listing_length": 1.0,
+        "signal_variance": 1.0,
+        "noise_variance": 0.5
+      },
+      "log_marginal_likelihood": -2560.154920356036
+    },
+    {
+      "settings": {
+        "buyer_length": 1.0,
+        "listing_length": 1.0,
+        "signal_variance": 1.0,
+        "noise_variance": 0.5
+      },
+      "log_marginal_likelihood": -2512.6145108711466
+    },
+    {
+      "settings": {
+        "buyer_length": 0.5,
+        "listing_length": 1.0,
+        "signal_variance": 1.0,
+        "noise_variance": 0.5
+      },
+      "log_marginal_likelihood": -2560.154920356036
+    },
+    {
+      "settings": {
+        "buyer_length": 1.0,
+        "listing_length": 2.0,
+        "signal_variance": 1.0,
+        "noise_variance": 0.5
+      },
+      "log_marginal_likelihood": -2492.881007814064
+    },
+    {
+      "settings": {
+        "buyer_length": 1.0,
+        "listing_length": 1.0,
+        "signal_variance": 1.0,
+        "noise_variance": 0.5
+      },
+      "log_marginal_likelihood": -2512.6145108711466
+    },
+    {
+      "settings": {
+        "buyer_length": 1.0,
+        "listing_length": 2.0,
+        "signal_variance": 2.0,
+        "noise_variance": 0.5
+      },
+      "log_marginal_likelihood": -2483.8850817140046
+    },
+    {
+      "settings": {
+        "buyer_length": 1.0,
+        "listing_length": 2.0,
+        "signal_variance": 1.0,
+        "noise_variance": 0.5
+      },
+      "log_marginal_likelihood": -2492.881007814064
+    },
+    {
+      "settings": {
+        "buyer_length": 1.0,
+        "listing_length": 2.0,
+        "signal_variance": 2.0,
+        "noise_variance": 1.0
+      },
+      "log_marginal_likelihood": -2568.9201964786826
+    },
+    {
+      "settings": {
+        "buyer_length": 1.0,
+        "listing_length": 2.0,
+        "signal_variance": 2.0,
+        "noise_variance": 0.25
+      },
+      "log_marginal_likelihood": -2933.8432067840595
+    },
+    {
+      "settings": {
+        "buyer_length": 2.0,
+        "listing_length": 2.0,
+        "signal_variance": 2.0,
+        "noise_variance": 0.5
+      },
+      "log_marginal_likelihood": -2488.223759885189
+    },
+    {
+      "settings": {
+        "buyer_length": 0.5,
+        "listing_length": 2.0,
+        "signal_variance": 2.0,
+        "noise_variance": 0.5
+      },
+      "log_marginal_likelihood": -2534.741451116389
+    },
+    {
+      "settings": {
+        "buyer_length": 1.0,
+        "listing_length": 4.0,
+        "signal_variance": 2.0,
+        "noise_variance": 0.5
+      },
+      "log_marginal_likelihood": -2527.1629299630717
+    },
+    {
+      "settings": {
+        "buyer_length": 1.0,
+        "listing_length": 1.0,
+        "signal_variance": 2.0,
+        "noise_variance": 0.5
+      },
+      "log_marginal_likelihood": -2539.6981603690656
+    },
+    {
+      "settings": {
+        "buyer_length": 1.0,
+        "listing_length": 2.0,
+        "signal_variance": 4.0,
+        "noise_variance": 0.5
+      },
+      "log_marginal_likelihood": -2494.6865699839127
+    },
+    {
+      "settings": {
+        "buyer_length": 1.0,
+        "listing_length": 2.0,
+        "signal_variance": 1.0,
+        "noise_variance": 0.5
+      },
+      "log_marginal_likelihood": -2492.881007814064
+    },
+    {
+      "settings": {
+        "buyer_length": 1.0,
+        "listing_length": 2.0,
+        "signal_variance": 2.0,
+        "noise_variance": 1.0
+      },
+      "log_marginal_likelihood": -2568.9201964786826
+    },
+    {
+      "settings": {
+        "buyer_length": 1.0,
+        "listing_length": 2.0,
+        "signal_variance": 2.0,
+        "noise_variance": 0.25
+      },
+      "log_marginal_likelihood": -2933.8432067840595
+    },
+    {
+      "settings": {
+        "buyer_length": 1.25,
+        "listing_length": 2.0,
+        "signal_variance": 2.0,
+        "noise_variance": 0.5
+      },
+      "log_marginal_likelihood": -2480.7397798405605
+    },
+    {
+      "settings": {
+        "buyer_length": 1.0,
+        "listing_length": 2.0,
+        "signal_variance": 2.0,
+        "noise_variance": 0.5
+      },
+      "log_marginal_likelihood": -2483.8850817140046
+    },
+    {
+      "settings": {
+        "buyer_length": 1.25,
+        "listing_length": 2.5,
+        "signal_variance": 2.0,
+        "noise_variance": 0.5
+      },
+      "log_marginal_likelihood": -2485.649933210685
+    },
+    {
+      "settings": {
+        "buyer_length": 1.25,
+        "listing_length": 1.6,
+        "signal_variance": 2.0,
+        "noise_variance": 0.5
+      },
+      "log_marginal_likelihood": -2485.74619699418
+    },
+    {
+      "settings": {
+        "buyer_length": 1.25,
+        "listing_length": 2.0,
+        "signal_variance": 2.5,
+        "noise_variance": 0.5
+      },
+      "log_marginal_likelihood": -2480.6240111977577
+    },
+    {
+      "settings": {
+        "buyer_length": 1.25,
+        "listing_length": 2.0,
+        "signal_variance": 2.0,
+        "noise_variance": 0.5
+      },
+      "log_marginal_likelihood": -2480.7397798405605
+    },
+    {
+      "settings": {
+        "buyer_length": 1.25,
+        "listing_length": 2.0,
+        "signal_variance": 2.5,
+        "noise_variance": 0.625
+      },
+      "log_marginal_likelihood": -2464.5115818535896
+    },
+    {
+      "settings": {
+        "buyer_length": 1.25,
+        "listing_length": 2.0,
+        "signal_variance": 2.5,
+        "noise_variance": 0.5
+      },
+      "log_marginal_likelihood": -2480.6240111977577
+    },
+    {
+      "settings": {
+        "buyer_length": 1.5625,
+        "listing_length": 2.0,
+        "signal_variance": 2.5,
+        "noise_variance": 0.625
+      },
+      "log_marginal_likelihood": -2462.669448157637
+    },
+    {
+      "settings": {
+        "buyer_length": 1.25,
+        "listing_length": 2.0,
+        "signal_variance": 2.5,
+        "noise_variance": 0.625
+      },
+      "log_marginal_likelihood": -2464.5115818535896
+    },
+    {
+      "settings": {
+        "buyer_length": 1.5625,
+        "listing_length": 2.5,
+        "signal_variance": 2.5,
+        "noise_variance": 0.625
+      },
+      "log_marginal_likelihood": -2462.1512667993547
+    },
+    {
+      "settings": {
+        "buyer_length": 1.5625,
+        "listing_length": 2.0,
+        "signal_variance": 2.5,
+        "noise_variance": 0.625
+      },
+      "log_marginal_likelihood": -2462.669448157637
+    },
+    {
+      "settings": {
+        "buyer_length": 1.5625,
+        "listing_length": 2.5,
+        "signal_variance": 3.125,
+        "noise_variance": 0.625
+      },
+      "log_marginal_likelihood": -2460.1944618499333
+    },
+    {
+      "settings": {
+        "buyer_length": 1.5625,
+        "listing_length": 2.5,
+        "signal_variance": 2.5,
+        "noise_variance": 0.625
+      },
+      "log_marginal_likelihood": -2462.1512667993547
+    },
+    {
+      "settings": {
+        "buyer_length": 1.5625,
+        "listing_length": 2.5,
+        "signal_variance": 3.125,
+        "noise_variance": 0.78125
+      },
+      "log_marginal_likelihood": -2485.7526365753333
+    },
+    {
+      "settings": {
+        "buyer_length": 1.5625,
+        "listing_length": 2.5,
+        "signal_variance": 3.125,
+        "noise_variance": 0.5
+      },
+      "log_marginal_likelihood": -2480.385219735897
+    },
+    {
+      "settings": {
+        "buyer_length": 1.953125,
+        "listing_length": 2.5,
+        "signal_variance": 3.125,
+        "noise_variance": 0.625
+      },
+      "log_marginal_likelihood": -2462.3906591606246
+    },
+    {
+      "settings": {
+        "buyer_length": 1.25,
+        "listing_length": 2.5,
+        "signal_variance": 3.125,
+        "noise_variance": 0.625
+      },
+      "log_marginal_likelihood": -2461.6694554533888
+    },
+    {
+      "settings": {
+        "buyer_length": 1.5625,
+        "listing_length": 3.125,
+        "signal_variance": 3.125,
+        "noise_variance": 0.625
+      },
+      "log_marginal_likelihood": -2466.172703799588
+    },
+    {
+      "settings": {
+        "buyer_length": 1.5625,
+        "listing_length": 2.0,
+        "signal_variance": 3.125,
+        "noise_variance": 0.625
+      },
+      "log_marginal_likelihood": -2464.062852985024
+    },
+    {
+      "settings": {
+        "buyer_length": 1.5625,
+        "listing_length": 2.5,
+        "signal_variance": 3.90625,
+        "noise_variance": 0.625
+      },
+      "log_marginal_likelihood": -2459.8438231960836
+    },
+    {
+      "settings": {
+        "buyer_length": 1.5625,
+        "listing_length": 2.5,
+        "signal_variance": 3.125,
+        "noise_variance": 0.625
+      },
+      "log_marginal_likelihood": -2460.1944618499333
+    },
+    {
+      "settings": {
+        "buyer_length": 1.5625,
+        "listing_length": 2.5,
+        "signal_variance": 3.90625,
+        "noise_variance": 0.78125
+      },
+      "log_marginal_likelihood": -2486.1696494675803
+    },
+    {
+      "settings": {
+        "buyer_length": 1.5625,
+        "listing_length": 2.5,
+        "signal_variance": 3.90625,
+        "noise_variance": 0.5
+      },
+      "log_marginal_likelihood": -2478.937856994007
+    },
+    {
+      "settings": {
+        "buyer_length": 1.953125,
+        "listing_length": 2.5,
+        "signal_variance": 3.90625,
+        "noise_variance": 0.625
+      },
+      "log_marginal_likelihood": -2460.6367603994468
+    },
+    {
+      "settings": {
+        "buyer_length": 1.25,
+        "listing_length": 2.5,
+        "signal_variance": 3.90625,
+        "noise_variance": 0.625
+      },
+      "log_marginal_likelihood": -2462.671118220453
+    },
+    {
+      "settings": {
+        "buyer_length": 1.5625,
+        "listing_length": 3.125,
+        "signal_variance": 3.90625,
+        "noise_variance": 0.625
+      },
+      "log_marginal_likelihood": -2462.4692664324803
+    },
+    {
+      "settings": {
+        "buyer_length": 1.5625,
+        "listing_length": 2.0,
+        "signal_variance": 3.90625,
+        "noise_variance": 0.625
+      },
+      "log_marginal_likelihood": -2467.0828087516265
+    },
+    {
+      "settings": {
+        "buyer_length": 1.5625,
+        "listing_length": 2.5,
+        "signal_variance": 4.8828125,
+        "noise_variance": 0.625
+      },
+      "log_marginal_likelihood": -2461.0167541412284
+    },
+    {
+      "settings": {
+        "buyer_length": 1.5625,
+        "listing_length": 2.5,
+        "signal_variance": 3.125,
+        "noise_variance": 0.625
+      },
+      "log_marginal_likelihood": -2460.1944618499333
+    },
+    {
+      "settings": {
+        "buyer_length": 1.5625,
+        "listing_length": 2.5,
+        "signal_variance": 3.90625,
+        "noise_variance": 0.78125
+      },
+      "log_marginal_likelihood": -2486.1696494675803
+    },
+    {
+      "settings": {
+        "buyer_length": 1.5625,
+        "listing_length": 2.5,
+        "signal_variance": 3.90625,
+        "noise_variance": 0.5
+      },
+      "log_marginal_likelihood": -2478.937856994007
+    }
+  ],
+  "config": {
+    "data_folder": "data",
+    "results_dir": "results/gp",
+    "settings_path": "models/gp_settings.json",
+    "seed": 0,
+    "tune_subset": 2000,
+    "start_settings": {
+      "buyer_length": 0.5,
+      "listing_length": 1.0,
+      "signal_variance": 1.0,
+      "noise_variance": 0.5
+    },
+    "search_steps": [
+      2.0,
+      1.25
+    ],
+    "max_rounds": 30,
+    "learning_curve_sizes": [
+      250,
+      500,
+      1000,
+      2000,
+      4000,
+      8855
+    ],
+    "cold_start_known": [
+      0,
+      5,
+      10
+    ],
+    "ndcg_k": 10
+  }
+}

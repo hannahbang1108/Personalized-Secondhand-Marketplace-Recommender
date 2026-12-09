@@ -15,9 +15,9 @@ Listings ──► 1. Condition from photos ──► 2. Hard constraints ──
 
 | Step | Approach | Status |
 |---|---|---|
-| 1. Condition from photos | CNN trained from scratch to predict condition from listing photos | Not started |
+| 1. Condition from photos | CNN trained from scratch to predict condition from listing photos | **Done** for furniture (first version) |
 | 2. Hard constraints | Removes listings not on the shopping list, over budget, too far to fit in the buyer's pickup trip, or out of reach of their transport modes | **Done** |
-| 3. Matching model | Gaussian process trained on buyers' ratings of listings (a neural network comparison if time allows) | Mock training data done |
+| 3. Matching model | Gaussian process trained on buyers' ratings of listings (a neural network comparison if time allows) | **Done** (trained on mock ratings) |
 | 4. Combination search | Simulated annealing picks one listing per item, trading off match score against price and trip distance with buyer-controlled sliders | **Done** |
 
 All AI methods are implemented from scratch in Python, NumPy, and PyTorch, with no pretrained models. See the **[project proposal](docs/proposal.md)** for the full methods, evaluation plan, and related work.
@@ -30,6 +30,16 @@ All AI methods are implemented from scratch in Python, NumPy, and PyTorch, with 
 - **Mock data:** simulated buyers, listings with realistic titles, and buyer ratings of listings for training the matching model.
 - **Evaluation:** `evaluate.py` compares the search with a lowest-price baseline and with trying every combination, on mock buyers.
 - **Tests:** pytest tests for the feature encoding, hard constraints, match scoring, and search.
+
+### What we mean by condition
+
+Condition is how worn an item looks in its photos, not how old it is or what brand it is. We use three levels:
+
+- **Fair:** clear wear or damage, such as deep scratches, stains, tears, or broken parts
+- **Good:** normal signs of use, such as light scratches or scuffs
+- **Like new:** no visible wear
+
+Like new does not mean new, since every listing is secondhand. Looking clean is not enough either: dust or a messy room is not wear, but a stain that will not come off is. The CNN only judges what the photos show, so it is used for furniture and only when it is confident. Otherwise we use the seller's stated condition.
 
 ### Transport limits
 
@@ -53,7 +63,7 @@ energy = -(total match) + n × (price_weight × price_share + trip_weight × tri
 
 where `n` is the number of items on the shopping list.
 
-- **Match:** each listing's match score is rescaled to 0 to 1 across the candidates. The scores currently come from the simulated buyers' true preferences (`true_score` in `mock_buyers.py`) and will be replaced by the trained matching model.
+- **Match:** each listing's match score is rescaled to 0 to 1 across the candidates. The scores are the matching model's predicted ratings (`score_listings` in `match_scores.py`), which use the CNN's condition for furniture listings when it is confident.
 - **Price:** `price_share` runs from 0 (cheapest possible total) to 1 (priciest possible total).
 - **Trip:** `trip_share` runs from about 0 (shortest possible trip) to 1 (right at the trip limit). The trip is the shortest loop from home to every pickup and back, found by trying every pickup order.
 - **Why scaled:** putting the three terms on a similar 0 to 1 range makes the sliders visibly change the result, and multiplying price and trip by `n` keeps total match equivalent to average match, so slider values mean the same thing for any shopping list length.
@@ -112,7 +122,7 @@ This opens the app in your browser. The mock listings are scattered within 50 mi
 python evaluate.py
 ```
 
-This takes about a minute. It prints averages over 60 mock buyers for simulated annealing and for picking the cheapest listing for each item (match score, total price, trip length, and how often each stays within the budget and trip limit). It also checks how often annealing finds the same answer as trying every combination, for shopping lists small enough to try. The match scores still come from `true_score` in `mock_buyers.py`, so treat them as preliminary until the matching model is added.
+This takes about a minute. It prints averages over 60 mock buyers for simulated annealing and for picking the cheapest listing for each item (match score, total price, trip length, and how often each stays within the budget and trip limit). It also checks how often annealing finds the same answer as trying every combination, for shopping lists small enough to try. The match scores come from the trained matching model.
 
 **Run the tests:**
 
@@ -122,7 +132,30 @@ python -m pytest
 
 Run this from the repo root. Use `python -m pytest`, not plain `pytest`, so the tests can import the project files. The tests need no internet connection; the address lookup is faked.
 
-Model training will be added here as it is built.
+**Train the matching model (Gaussian process):**
+
+```
+python train_gp.py
+python compare_sparse_gp.py
+```
+
+`train_gp.py` tunes the GP settings by maximizing the log marginal likelihood on the `train` ratings, then reports RMSE, ranking quality (NDCG@10), calibration, cold start, and a learning curve on `test` and `cold_start`. It saves the settings to `models/gp_settings.json` and the results to `results/gp/`. `compare_sparse_gp.py` compares the sparse GP (inducing points) with the exact GP for accuracy and speed, and saves the sparse model the app and search use to `models/gp_sparse.npz` and the comparison to `results/gp_sparse/`.
+
+**Train the condition CNN:**
+
+```
+python prepare_cnn_data.py
+python train_cnn.py
+```
+
+This needs the furniture photos in `data/raw/furniture_age/images/` (not in the repo). The trained model is `models/condition_cnn.pt`; `results/cnn_comparison.md` compares the training runs.
+
+**Quick checks for the CNN and the GP:**
+
+```
+python -m tests.cnn_tests
+python -m tests.gp_tests
+```
 
 ## 4. Code Organization
 
@@ -132,12 +165,19 @@ Model training will be added here as it is built.
 | `constraints.py` | Step 2: address lookup, straight-line distances, and the hard-constraint filter (shopping list, budget, trip limit, transport reach). |
 | `search.py` | Step 4: builds the search problem, finds the shortest pickup loop, and runs hill climbing and simulated annealing to pick one listing per item. |
 | `evaluate.py` | Compares the search with a lowest-price baseline and with trying every combination. |
+| `condition_cnn.py` | Step 1: the CNN, the photo quality check, and the predictor that turns listing photos into a condition score. It uses the seller's stated condition when the CNN is not confident or the listing is not furniture. |
+| `prepare_cnn_data.py` | Prepares the furniture photos for training the CNN. |
+| `train_cnn.py` | Trains the CNN and picks its confidence cutoff on the validation photos. |
+| `gp_matching.py` | Step 3: exact and sparse Gaussian process, from scratch in NumPy. |
+| `train_gp.py` | Tunes and evaluates the GP. |
+| `compare_sparse_gp.py` | Compares the sparse GP with the exact GP and saves the model the search uses. |
+| `match_scores.py` | Connects steps 1 and 3 to the search: the predicted match score for each listing. |
 | `schema.py` | Defines the `Listing` and `Buyer` formats and turns a listing into the feature vector the matching model uses. Every data source (mock now, real data later) must produce this format. |
 | `mock_listings.py` | Mock listings with realistic titles, prices, seller details, and locations. To be replaced by real listings later. |
 | `mock_buyers.py` | Simulated buyers: their onboarding answers, their true preferences, and their ratings of listings. |
 | `generate_mock_data.py` | Generates buyers, listings, and ratings, splits them for training and evaluation, and saves everything to `data/`. |
 | `requirements.txt` | Python packages to install (includes pytest). |
-| `tests/` | pytest tests: `test_schema.py` (feature encoding), `test_constraints.py` (distances, address lookup, filtering), `test_match_scoring.py` (the stand-in match scorer), and `test_search.py` (routes, energy, hill climbing, annealing, sliders). |
+| `tests/` | pytest tests: `test_schema.py` (feature encoding), `test_constraints.py` (distances, address lookup, filtering), `test_match_scoring.py` (the stand-in match scorer), and `test_search.py` (routes, energy, hill climbing, annealing, sliders). Also `cnn_tests.py` and `gp_tests.py`, quick checks for the CNN and the GP that are run on their own (see above). |
 | `docs/proposal.md` | Full project proposal. |
 | `cs5100 project_tracker.csv` | Team task tracker. |
 

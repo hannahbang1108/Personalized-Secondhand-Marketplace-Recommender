@@ -5,6 +5,7 @@ import urllib.error
 import streamlit as st
 
 from constraints import geocode, filter_listings, load_listings, miles_between
+from match_scores import condition_text
 from schema import Buyer, ITEMS_BY_CATEGORY, TRANSPORT_MODES, PRIORITIES
 from search import make_problem, shortest_distance, solve
 
@@ -158,13 +159,15 @@ if "results" in st.session_state:
                     st.markdown(f"**{problem['item_names'][item_num].capitalize()}:** "
                                 f"{listing.title}")
                     st.write(f"${listing.price:,.2f} · "
-                             f"{listing.condition.replace('_', ' ')} · "
+                             f"{condition_text(listing)} · "
                              f"{away:.1f} mi from home")
                     st.caption(f"Seller {listing.seller_feedback_percent:g}% positive "
                                f"({listing.seller_review_count:,} reviews) · "
                                f"{'returns accepted' if listing.returns_accepted else 'no returns'} · "
                                f"match score "
                                f"{problem['match_scores'][item_num][listing_num]:.2f}")
+                    if listing.listing_url:
+                        st.markdown(f"[View listing]({listing.listing_url})")
 
             route = " → ".join(["Home"] + [problem["item_names"][i] for i in order] + ["Home"])
             st.write(f"**Suggested pickup order:** {route}")

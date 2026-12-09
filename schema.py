@@ -50,6 +50,8 @@ class Listing:
     price: float
     latitude: float
     longitude: float
+    # link to the original listing, empty for mock listings
+    listing_url: str = ""
 
 
 @dataclass

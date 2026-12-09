@@ -71,7 +71,8 @@ def all_states(problem):
 
 def test_match_price_and_trip_are_scaled_to_0_to_1():
     problem = tradeoff_problem()
-    assert problem["match_scores"][0] == pytest.approx([1, 0, 0.5])
+    # the GP is not exactly linear in condition, so good is only roughly halfway
+    assert problem["match_scores"][0] == pytest.approx([1, 0, 0.5], abs=0.1)
     assert (problem["price_floor"], problem["price_spread"]) == (40, 160)
     assert problem["trip_floor"] == pytest.approx(4)
     assert problem["trip_range"] == pytest.approx(36)
