@@ -1,0 +1,58 @@
+photos unpacked in /tmp/cnn_12518512
+Wed Dec  9 01:04:16 2026       
++---------------------------------------------------------------------------------------+
+| NVIDIA-SMI 545.23.08              Driver Version: 545.23.08    CUDA Version: 12.3     |
+|-----------------------------------------+----------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id        Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |         Memory-Usage | GPU-Util  Compute M. |
+|                                         |                      |               MIG M. |
+|=========================================+======================+======================|
+|   0  Tesla V100-SXM2-32GB           On  | 00000000:3B:00.0 Off |                    0 |
+| N/A   37C    P0              44W / 300W |      0MiB / 32768MiB |      0%      Default |
+|                                         |                      |                  N/A |
++-----------------------------------------+----------------------+----------------------+
+                                                                                         
++---------------------------------------------------------------------------------------+
+| Processes:                                                                            |
+|  GPU   GI   CI        PID   Type   Process name                            GPU Memory |
+|        ID   ID                                                             Usage      |
+|=======================================================================================|
+|  No running processes found                                                           |
++---------------------------------------------------------------------------------------+
+device: cuda
+photos: train 33449, val 3725, test 91
+epoch   1 | train loss 0.986 acc 0.515 | val loss 0.985 acc 0.521 | lr 0.00100 | 14.0s
+epoch   2 | train loss 0.940 acc 0.557 | val loss 0.996 acc 0.518 | lr 0.00100 | 13.4s
+epoch   3 | train loss 0.918 acc 0.570 | val loss 0.927 acc 0.565 | lr 0.00100 | 13.4s
+epoch   4 | train loss 0.905 acc 0.580 | val loss 0.935 acc 0.568 | lr 0.00100 | 13.4s
+epoch   5 | train loss 0.887 acc 0.589 | val loss 0.919 acc 0.576 | lr 0.00100 | 13.4s
+epoch   6 | train loss 0.879 acc 0.597 | val loss 0.982 acc 0.521 | lr 0.00100 | 13.5s
+epoch   7 | train loss 0.870 acc 0.601 | val loss 0.917 acc 0.582 | lr 0.00100 | 13.5s
+epoch   8 | train loss 0.861 acc 0.610 | val loss 0.950 acc 0.585 | lr 0.00100 | 13.4s
+epoch   9 | train loss 0.854 acc 0.615 | val loss 0.919 acc 0.568 | lr 0.00100 | 13.5s
+epoch  10 | train loss 0.850 acc 0.614 | val loss 0.921 acc 0.576 | lr 0.00100 | 13.4s
+epoch  11 | train loss 0.840 acc 0.621 | val loss 0.930 acc 0.577 | lr 0.00100 | 13.4s
+epoch  12 | train loss 0.816 acc 0.634 | val loss 0.884 acc 0.593 | lr 0.00050 | 13.4s
+epoch  13 | train loss 0.806 acc 0.639 | val loss 0.888 acc 0.602 | lr 0.00050 | 13.5s
+epoch  14 | train loss 0.800 acc 0.645 | val loss 0.885 acc 0.598 | lr 0.00050 | 13.5s
+epoch  15 | train loss 0.788 acc 0.650 | val loss 0.879 acc 0.586 | lr 0.00050 | 13.4s
+epoch  16 | train loss 0.780 acc 0.655 | val loss 0.891 acc 0.597 | lr 0.00050 | 13.5s
+epoch  17 | train loss 0.772 acc 0.657 | val loss 0.896 acc 0.605 | lr 0.00050 | 13.5s
+epoch  18 | train loss 0.763 acc 0.663 | val loss 0.897 acc 0.587 | lr 0.00050 | 13.4s
+epoch  19 | train loss 0.759 acc 0.663 | val loss 0.902 acc 0.582 | lr 0.00050 | 13.4s
+epoch  20 | train loss 0.723 acc 0.685 | val loss 0.930 acc 0.593 | lr 0.00025 | 13.4s
+epoch  21 | train loss 0.710 acc 0.693 | val loss 0.901 acc 0.595 | lr 0.00025 | 13.3s
+epoch  22 | train loss 0.698 acc 0.697 | val loss 0.894 acc 0.590 | lr 0.00025 | 13.6s
+epoch  23 | train loss 0.690 acc 0.700 | val loss 0.919 acc 0.594 | lr 0.00025 | 13.5s
+Val loss hasn't improved for 8 epochs, stopping
+Best epoch: 15 (val loss 0.879)
+Temperature: 1.35, confidence cutoff: 0.65
+
+Test accuracy (all 91 photos): 0.363
+CNN answers 8% of test photos at cutoff 0.65, accuracy on those: 0.5714285969734192
+Confusion matrix (rows true, columns predicted): ['fair', 'good', 'like_new']
+[[ 3 22  4]
+ [ 5 18  7]
+ [10 10 12]]
+
+Saved weights to models/condition_cnn_listings_w32.pt and results to results/cnn_listings_w32

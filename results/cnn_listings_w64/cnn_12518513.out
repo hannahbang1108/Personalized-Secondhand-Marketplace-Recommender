@@ -1,0 +1,55 @@
+photos unpacked in /tmp/cnn_12518513
+Wed Dec  9 01:04:16 2026       
++---------------------------------------------------------------------------------------+
+| NVIDIA-SMI 545.23.08              Driver Version: 545.23.08    CUDA Version: 12.3     |
+|-----------------------------------------+----------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id        Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |         Memory-Usage | GPU-Util  Compute M. |
+|                                         |                      |               MIG M. |
+|=========================================+======================+======================|
+|   0  Tesla V100-SXM2-32GB           On  | 00000000:AF:00.0 Off |                    0 |
+| N/A   47C    P0              43W / 300W |      0MiB / 32768MiB |      0%      Default |
+|                                         |                      |                  N/A |
++-----------------------------------------+----------------------+----------------------+
+                                                                                         
++---------------------------------------------------------------------------------------+
+| Processes:                                                                            |
+|  GPU   GI   CI        PID   Type   Process name                            GPU Memory |
+|        ID   ID                                                             Usage      |
+|=======================================================================================|
+|  No running processes found                                                           |
++---------------------------------------------------------------------------------------+
+device: cuda
+photos: train 33449, val 3725, test 91
+epoch   1 | train loss 0.998 acc 0.503 | val loss 1.023 acc 0.507 | lr 0.00100 | 22.0s
+epoch   2 | train loss 0.948 acc 0.550 | val loss 0.977 acc 0.543 | lr 0.00100 | 21.5s
+epoch   3 | train loss 0.928 acc 0.568 | val loss 1.025 acc 0.497 | lr 0.00100 | 21.4s
+epoch   4 | train loss 0.910 acc 0.575 | val loss 0.961 acc 0.543 | lr 0.00100 | 21.5s
+epoch   5 | train loss 0.898 acc 0.586 | val loss 0.929 acc 0.557 | lr 0.00100 | 21.4s
+epoch   6 | train loss 0.889 acc 0.592 | val loss 0.983 acc 0.561 | lr 0.00100 | 21.5s
+epoch   7 | train loss 0.881 acc 0.595 | val loss 0.898 acc 0.585 | lr 0.00100 | 21.5s
+epoch   8 | train loss 0.873 acc 0.600 | val loss 0.929 acc 0.556 | lr 0.00100 | 21.4s
+epoch   9 | train loss 0.862 acc 0.605 | val loss 0.929 acc 0.566 | lr 0.00100 | 21.4s
+epoch  10 | train loss 0.858 acc 0.608 | val loss 0.906 acc 0.584 | lr 0.00100 | 21.4s
+epoch  11 | train loss 0.848 acc 0.617 | val loss 0.916 acc 0.588 | lr 0.00100 | 21.3s
+epoch  12 | train loss 0.820 acc 0.629 | val loss 0.868 acc 0.598 | lr 0.00050 | 21.5s
+epoch  13 | train loss 0.811 acc 0.636 | val loss 0.877 acc 0.595 | lr 0.00050 | 21.6s
+epoch  14 | train loss 0.797 acc 0.648 | val loss 0.893 acc 0.585 | lr 0.00050 | 21.5s
+epoch  15 | train loss 0.790 acc 0.648 | val loss 0.944 acc 0.576 | lr 0.00050 | 21.5s
+epoch  16 | train loss 0.784 acc 0.651 | val loss 0.887 acc 0.611 | lr 0.00050 | 23.9s
+epoch  17 | train loss 0.750 acc 0.670 | val loss 0.873 acc 0.601 | lr 0.00025 | 21.4s
+epoch  18 | train loss 0.735 acc 0.677 | val loss 0.876 acc 0.597 | lr 0.00025 | 23.8s
+epoch  19 | train loss 0.723 acc 0.683 | val loss 0.902 acc 0.598 | lr 0.00025 | 21.5s
+epoch  20 | train loss 0.709 acc 0.692 | val loss 0.909 acc 0.590 | lr 0.00025 | 23.6s
+Val loss hasn't improved for 8 epochs, stopping
+Best epoch: 12 (val loss 0.868)
+Temperature: 1.10, confidence cutoff: 0.65
+
+Test accuracy (all 91 photos): 0.341
+CNN answers 18% of test photos at cutoff 0.65, accuracy on those: 0.4375
+Confusion matrix (rows true, columns predicted): ['fair', 'good', 'like_new']
+[[ 5 22  2]
+ [12 17  1]
+ [11 12  9]]
+
+Saved weights to models/condition_cnn_listings_w64.pt and results to results/cnn_listings_w64
