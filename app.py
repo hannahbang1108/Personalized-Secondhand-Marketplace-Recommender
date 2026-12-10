@@ -163,6 +163,7 @@ if "results" in st.session_state:
                     st.write(f"${listing.price:,.2f} · "
                              f"{condition_text(listing)} · "
                              f"{away:.1f} mi from home")
+                    st.caption(f"Pickup location: {listing.latitude:.4f}, {listing.longitude:.4f}")
                     st.caption(f"Seller {listing.seller_feedback_percent:g}% positive "
                                f"({listing.seller_review_count:,} reviews) · "
                                f"{'returns accepted' if listing.returns_accepted else 'no returns'} · "
