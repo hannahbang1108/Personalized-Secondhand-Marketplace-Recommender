@@ -5,6 +5,7 @@ import math
 import random
 
 from constraints import filter_listings, load_listings
+from mock_buyers import true_score
 from schema import Buyer
 from search import (energy, limit_violation, make_problem, shortest_distance,
                     solve, total)
@@ -28,8 +29,10 @@ def try_every_combination(problem):
 
 
 # Returns the numbers we report for one buyer's chosen state.
-def measure(problem, state):
-    return {"match score (0 to 1)": total(problem["match_scores"], state) / len(state),
+# The match is graded with the buyer's true preferences.
+def measure(problem, state, weights):
+    chosen = [problem["listings_by_item"][i][j] for i, j in enumerate(state)]
+    return {"true score (higher is better)": sum(true_score(weights, l) for l in chosen) / len(state),
             "total price ($)": total(problem["prices"], state),
             "trip (miles)": shortest_distance(problem, state)[0],
             "within limits (share)": float(limit_violation(problem, state) == 0)}
@@ -39,6 +42,8 @@ def main():
     listings = load_listings()
     with open("data/buyers.json") as f:
         buyers = [Buyer(**record) for record in json.load(f)]
+    with open("data/true_weights.json") as f:
+        true_weights = json.load(f)
 
     results = {"annealing": [], "lowest price": []}
     checked = matched = missed = 0
@@ -65,16 +70,17 @@ def main():
                     matched += 1
 
         if found is not None:
-            results["annealing"].append(measure(problem, found))
-            results["lowest price"].append(measure(problem, lowest_price(problem)))
+            weights = true_weights[buyer.buyer_id]
+            results["annealing"].append(measure(problem, found, weights))
+            results["lowest price"].append(measure(problem, lowest_price(problem), weights))
 
     count = len(results["annealing"])
-    print(f"Averages over {count} buyers (match scores are from true_score until the GP is added)\n")
-    print(f"{'':24}{'annealing':>12}{'lowest price':>14}")
+    print(f"Averages over {count} buyers (match is graded with each buyer's true preferences)\n")
+    print(f"{'':32}{'annealing':>12}{'lowest price':>14}")
     for name in results["annealing"][0]:
         a, b = (sum(row[name] for row in results[method]) / count
                 for method in ["annealing", "lowest price"])
-        print(f"{name:24}{a:12.2f}{b:14.2f}")
+        print(f"{name:32}{a:12.2f}{b:14.2f}")
 
     print(f"\nTried every combination for {checked} buyers with an answer:")
     print(f"  annealing found the best one: {matched}")

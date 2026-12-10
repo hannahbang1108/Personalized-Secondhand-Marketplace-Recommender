@@ -1,4 +1,3 @@
-# Run with: python -m streamlit run app.py
 import os
 import random
 import urllib.error
@@ -40,9 +39,8 @@ with st.form("onboarding"):
     trip_miles = st.number_input("Most miles you'd travel in total for one pickup trip "
                                  "(leaving from and returning home)",
                                  min_value=0.1, value=None)
-    items = st.multiselect(f"What's on your shopping list? (up to {MAX_ITEMS} items)", list(ALL_ITEMS),
-                           max_selections=MAX_ITEMS,
-                           format_func=lambda i: f"{i} ({ALL_ITEMS[i]})")
+    items = st.multiselect(f"What's on your shopping list? (up to {MAX_ITEMS} items)",
+                           list(ALL_ITEMS), max_selections=MAX_ITEMS)
 
     # used by the matching model (step 3)
     st.markdown("**How much does each of these matter to you?** "
@@ -73,7 +71,8 @@ if submitted:
     match = None
     if address:
         try:
-            match = geocode(address)
+            with st.spinner("Looking up your address..."):
+                match = geocode(address)
             if match is None:
                 errors.append("Couldn't find that address. Check the spelling "
                               "and include the city and state.")
@@ -91,20 +90,21 @@ if submitted:
                       shopping_list=[{"item": i, "category": ALL_ITEMS[i]} for i in items],
                       home_latitude=latitude, home_longitude=longitude,
                       trip_miles=trip_miles)
-        candidates = filter_listings(buyer, (latitude, longitude), trip_miles,
-                                     get_listings())
-        # search over the items that have at least one listing
-        found = {item: options for item, options in candidates.items() if options}
-        st.session_state.results = {
-            "buyer": buyer,
-            "matched_address": matched_address,
-            "trip_miles": trip_miles,
-            "candidates": candidates,
-            # built once per submit for each model, so the route cache survives
-            # slider changes and switching models doesn't rescore anything
-            "problems": ({model: make_problem(buyer, (latitude, longitude), trip_miles, found, model)
-                          for model in MODELS} if found else None),
-        }
+        with st.spinner("Scoring listings..."):
+            candidates = filter_listings(buyer, (latitude, longitude), trip_miles,
+                                        get_listings())
+            # search over the items that have at least one listing
+            found = {item: options for item, options in candidates.items() if options}
+            st.session_state.results = {
+                "buyer": buyer,
+                "matched_address": matched_address,
+                "trip_miles": trip_miles,
+                "candidates": candidates,
+                # built once per submit for each model, so the route cache survives
+                # slider changes and switching models doesn't rescore anything
+                "problems": ({model: make_problem(buyer, (latitude, longitude), trip_miles, found, model)
+                              for model in MODELS} if found else None),
+            }
 
 if "results" in st.session_state:
     results = st.session_state.results
@@ -150,7 +150,8 @@ if "results" in st.session_state:
 
         # the search is random; seeding makes the same slider values give the same answer
         random.seed(0)
-        best = solve(problem)
+        with st.spinner("Searching for the best combination..."):
+            best = solve(problem)
 
         if best is None:
             st.error("Couldn't find a combination that fits both your budget "
@@ -177,6 +178,7 @@ if "results" in st.session_state:
                     st.write(f"${listing.price:,.2f} · "
                              f"{condition_text(listing)} · "
                              f"{away:.1f} mi from home")
+                    st.caption(f"Pickup location: {listing.latitude:.4f}, {listing.longitude:.4f}")
                     st.caption(f"Seller {listing.seller_feedback_percent:g}% positive "
                                f"({listing.seller_review_count:,} reviews) · "
                                f"{'returns accepted' if listing.returns_accepted else 'no returns'} · "
