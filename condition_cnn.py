@@ -92,6 +92,25 @@ def check_photo_qual(photo, rules=QUALITY):
     return True, "ok"
 
 
+def mix_with_seller(cnn_probabilities, stated):
+    """Mixes the CNN probabilities with the sellers condition, the surer the CNN is the more it counts.
+    Confidence is 0 when the CNN gives every condition the same chance and 1 when it is certain."""
+    n = len(CONDITIONS)
+    cnn_probabilities = np.array(cnn_probabilities, dtype=float)
+    confidence = (cnn_probabilities.max() - 1 / n) / (1 - 1 / n)
+    seller = np.zeros(n)
+    seller[CONDITIONS.index(stated)] = 1.0
+    probabilities = confidence * cnn_probabilities + (1 - confidence) * seller
+    return {
+        # fair counts 0, good 0.5, like new 1
+        "condition_score": float(0.5 * probabilities[1] + 1.0 * probabilities[2]),
+        "source": "cnn",
+        "probabilities": [float(p) for p in probabilities],
+        "cnn_probabilities": [float(p) for p in cnn_probabilities],
+        "confidence": float(confidence),
+    }
+
+
 def open_photo(url_or_path):
     """Listing photos can be web links or files on disk."""
     if url_or_path.startswith("http"):
@@ -103,7 +122,7 @@ def open_photo(url_or_path):
 class ConditionPredictor:
     """Loads the trained CNN once, then predicts the condition of listings from their photos."""
 
-    def __init__(self, weights_path="models/condition_cnn.pt"):
+    def __init__(self, weights_path="models/condition_cnn_listings_clean.pt"):
         saved = torch.load(weights_path, map_location="cpu")
         # older weight files have no width saved, they used 16
         width = saved["config"].get("width", 16)
@@ -125,7 +144,7 @@ class ConditionPredictor:
 
     def predict_listing(self, listing):
         """Returns the condition score from 0 to 1, same scale as schema.py, and where it came from.
-        Uses the sellers stated condition when the CNN should not answer."""
+        Uses the sellers stated condition when there is no usable photo, otherwise mixes the two."""
         stated_score = CONDITIONS.index(listing.condition) / (len(CONDITIONS) - 1)
         fallback = {"condition_score": stated_score, "source": "stated", "probabilities": None}
 
@@ -147,10 +166,5 @@ class ConditionPredictor:
             return fallback
 
         average = np.mean(all_probabilities, axis=0)
-        if average.max() < self.threshold:
-            return fallback
-
-        # fair counts 0, good 0.5, like new 1
-        score = 0.5 * average[1] + 1.0 * average[2]
-        return {"condition_score": float(score), "source": "cnn", "probabilities": average}
+        return mix_with_seller(average, listing.condition)
 

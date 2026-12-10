@@ -11,9 +11,12 @@ from schema import CONDITIONS, buyer_to_features, listing_to_features
 
 
 GP_PATH = "models/gp_sparse.npz"
-CNN_PATH = "models/condition_cnn.pt"
+CNN_PATH = "models/condition_cnn_listings_clean.pt"
 # CNN answers saved ahead of time by the CNN check script, so photos are not downloaded again
 CONDITIONS_PATH = "data/photo_conditions.json"
+
+# False uses only the sellers condition, so the app can show the difference the CNN makes
+USE_CNN = True
 
 # loaded the first time they are needed, then reused
 loaded_gp = None
@@ -51,32 +54,59 @@ def condition_for(listing):
     return prediction
 
 
-def condition_text(listing):
+def condition_text(listing, use_cnn=None):
     """Condition to show in the app, and whether it came from the photos or the seller."""
+    if use_cnn is None:
+        use_cnn = USE_CNN
     stated = listing.condition.replace("_", " ")
+    if not use_cnn:
+        return f"{stated} (from seller)"
     prediction = condition_for(listing)
     if prediction["source"] == "stated":
         return f"{stated} (from seller)"
-    from_photos = CONDITIONS[int(np.argmax(prediction["probabilities"]))].replace("_", " ")
-    return f"{from_photos} from photos, seller says {stated}"
+    # older saved answers have no CNN probabilities of their own
+    cnn_probabilities = prediction.get("cnn_probabilities", prediction["probabilities"])
+    top = int(np.argmax(cnn_probabilities))
+    from_photos = CONDITIONS[top].replace("_", " ")
+    return f"photos say {from_photos} ({cnn_probabilities[top]:.0%}), seller says {stated}"
 
 
-def listing_feats_with_cnn(listing):
-    """The usual 9 listing features, but with the CNN condition score when the CNN answers."""
-    features = listing_to_features(listing)
+def condition_probs(listing):
+    """Chance of fair, good and like new for a listing. Only the sellers condition when there is no CNN answer."""
     prediction = condition_for(listing)
     if prediction["source"] == "cnn":
-        features[0] = prediction["condition_score"]   # condition is the first feature
-    return features
+        return np.array(prediction["probabilities"])
+    seller = np.zeros(len(CONDITIONS))
+    seller[CONDITIONS.index(listing.condition)] = 1.0
+    return seller
 
 
-def score_listings(buyer, listings):
+def score_listings(buyer, listings, use_cnn=None):
     """Predicted rating on the 1 to 5 scale and its variance for each listing, for this buyer.
     Returns two arrays with one value per listing."""
+    if use_cnn is None:
+        use_cnn = USE_CNN
     gp, cnn = get_models()
-    listing_rows = []
-    for listing in listings:
-        listing_rows.append(listing_feats_with_cnn(listing))
-    listing_rows = np.array(listing_rows)                                  # n, 9
-    buyer_rows = np.tile(buyer_to_features(buyer), (len(listings), 1))    # n, 3
-    return gp.predict(buyer_rows, listing_rows)
+    listing_rows = np.array([listing_to_features(listing) for listing in listings])   # n, 9
+    buyer_rows = np.tile(buyer_to_features(buyer), (len(listings), 1))              # n, 3
+    if not use_cnn:
+        return gp.predict(buyer_rows, listing_rows)
+
+    # Run the GP once for each condition, then weight the 3 answers by how likely each condition is.
+    # Without a photo the chance is 1 for the sellers condition, which gives the same answer as above.
+    probabilities = np.array([condition_probs(listing) for listing in listings])   # n, 3
+    means = []
+    variances = []
+    for number in range(len(CONDITIONS)):
+        rows = listing_rows.copy()
+        rows[:, 0] = number / (len(CONDITIONS) - 1)   # condition is the first feature, 0, 0.5 or 1
+        mean, variance = gp.predict(buyer_rows, rows)
+        means.append(mean)
+        variances.append(variance)
+    means = np.array(means).T            # n, 3
+    variances = np.array(variances).T    # n, 3
+
+    mean = (probabilities * means).sum(axis=1)
+    # GP variance plus how much the 3 answers differ, so an unsure CNN gives a larger variance
+    variance = (probabilities * (variances + means ** 2)).sum(axis=1) - mean ** 2
+    return mean, np.maximum(variance, 0)   # tiny negative values can appear from rounding
