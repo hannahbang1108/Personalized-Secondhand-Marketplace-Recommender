@@ -1,4 +1,3 @@
-# Compares the search with a lowest-price baseline and with trying every combination.
 import itertools
 import json
 import math
