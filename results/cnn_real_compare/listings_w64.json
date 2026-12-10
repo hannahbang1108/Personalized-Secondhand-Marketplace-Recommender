@@ -1,0 +1,43 @@
+{
+  "furniture listings": 611,
+  "photos": 3821,
+  "photo check results": {
+    "ok": 3789,
+    "too blurry": 22,
+    "too bright": 6,
+    "too dark": 4
+  },
+  "listings with a usable photo": 610,
+  "listings the CNN answered": 45,
+  "answer rate": 0.074,
+  "answer rate on test photos": 0.176,
+  "agreement with seller, answered": 0.444,
+  "two steps off, answered": 0.044,
+  "agreement with seller, all with a photo": 0.484,
+  "two steps off, all with a photo": 0.041,
+  "always guessing the most common seller condition": 0.689,
+  "table rows seller, columns CNN, order fair good like_new": [
+    [
+      2,
+      0,
+      1
+    ],
+    [
+      17,
+      9,
+      5
+    ],
+    [
+      1,
+      1,
+      9
+    ]
+  ],
+  "mean CNN score by seller condition": {
+    "fair": 0.444,
+    "good": 0.463,
+    "like_new": 0.522
+  },
+  "mean CNN score, damage mentioned": 0.445,
+  "mean CNN score, no damage mentioned": 0.482
+}
