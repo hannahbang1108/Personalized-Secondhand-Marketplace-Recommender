@@ -1,8 +1,5 @@
 """
-Temporary fake listings, so simulated buyers have something to compare.
-
-This will be replaced by Mercari-based listings and later by real eBay data.
-Any replacement just needs to return Listing objects from schema.py.
+Fake listings, so simulated buyers have something to compare.
 
 The numbers are picked to look roughly like eBay: most sellers have 98% to
 100% positive feedback, a few sellers have far more reviews than everyone
@@ -25,7 +22,7 @@ BRAND_SHARE = {"unbranded": 0.35, "budget": 0.25, "mid": 0.28, "premium": 0.12}
 # Chance that the description mentions damage, for each condition.
 DAMAGE_CHANCE = {"fair": 0.70, "good": 0.30, "like_new": 0.05}
 
-# Typical price for a good-condition, budget-brand item in each category.
+# Starting price for each category, before the condition and brand factors below.
 TYPICAL_PRICE = {"furniture": 120, "kitchen": 35, "electronics": 90,
                  "decor": 40, "bedding": 30}
 CONDITION_PRICE_FACTOR = {"fair": 0.55, "good": 0.8, "like_new": 1.0}

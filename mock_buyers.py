@@ -1,7 +1,7 @@
 """
 Simulated buyers for training and evaluating the matching model.
 
-We don't have real users yet, so we make up hundreds of buyers. For each one:
+For each buyer:
 
   1. make_buyer()           fills out the onboarding form: budget, transport,
                             shopping list, and priority ratings
@@ -11,7 +11,7 @@ We don't have real users yet, so we make up hundreds of buyers. For each one:
                             those true weights
 
 The true weights are the answer key. The matching model never sees them; we
-only use them afterwards to check how well the model learned each buyer.
+only use them afterwards to grade the model and the search.
 """
 import numpy as np
 
@@ -106,7 +106,7 @@ assert set(BASE_WEIGHTS) == set(LISTING_FEATURE_NAMES), "every feature needs a w
 # Some preferences depend on two features at once, which a plain weighted sum
 # can't capture. Each entry is (feature A, feature B, priority, base weight):
 # the buyer's score changes by weight * A * B, so the effect only appears when
-# both features are present. Like BASE_WEIGHTS, the weight is scaled by the
+# both features are above 0. Like BASE_WEIGHTS, the weight is scaled by the
 # buyer's rating for that priority. The matching model never sees these; it
 # has to discover them from the ratings.
 INTERACTIONS = [
@@ -148,7 +148,7 @@ def true_score(true_weights, listing):
 # ---------------------------------------------------------------------------
 
 # Share of ratings at each star level, from 1 to 5. Real ratings lean
-# positive, so these do too. To be calibrated against real Amazon ratings.
+# positive, so these do too.
 RATING_SHARE = [0.08, 0.12, 0.22, 0.30, 0.28]
 
 
