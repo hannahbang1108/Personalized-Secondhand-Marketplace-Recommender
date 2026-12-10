@@ -23,17 +23,18 @@ QUALITY = {
 
 
 class ConditionCNN(nn.Module):
-    """Four conv blocks that halve the image each time, then one linear layer for the 3 conditions."""
+    """Four conv blocks that halve the image each time, then one linear layer for the 3 conditions.
+    width is the number of filters in the first block, each next block has twice as many."""
 
-    def __init__(self, dropout=0.3):
+    def __init__(self, dropout=0.3, width=16):
         super().__init__()
-        self.block1 = self.conv_block(3, 16)
-        self.block2 = self.conv_block(16, 32)
-        self.block3 = self.conv_block(32, 64)
-        self.block4 = self.conv_block(64, 128)
+        self.block1 = self.conv_block(3, width)
+        self.block2 = self.conv_block(width, width * 2)
+        self.block3 = self.conv_block(width * 2, width * 4)
+        self.block4 = self.conv_block(width * 4, width * 8)
         self.pool = nn.AdaptiveAvgPool2d(1)
         self.dropout = nn.Dropout(dropout)
-        self.output = nn.Linear(128, len(CONDITIONS))
+        self.output = nn.Linear(width * 8, len(CONDITIONS))
 
     def conv_block(self, in_channels, out_channels):
         """Conv, batch norm, ReLU, then max pool to halve the image."""
@@ -46,6 +47,7 @@ class ConditionCNN(nn.Module):
 
     def forward(self, x):
         # x is batch, 3, 128, 128
+        # shapes below are for width 16
         x = self.block1(x)   # batch, 16, 64, 64
         x = self.block2(x)   # batch, 32, 32, 32
         x = self.block3(x)   # batch, 64, 16, 16
@@ -103,7 +105,9 @@ class ConditionPredictor:
 
     def __init__(self, weights_path="models/condition_cnn.pt"):
         saved = torch.load(weights_path, map_location="cpu")
-        self.model = ConditionCNN()
+        # older weight files have no width saved, they used 16
+        width = saved["config"].get("width", 16)
+        self.model = ConditionCNN(width=width)
         self.model.load_state_dict(saved["model_state"])
         self.model.eval()
         self.temperature = saved["temperature"]

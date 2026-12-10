@@ -14,7 +14,6 @@ import torch
 import torch.nn as nn
 from PIL import Image
 from torch.utils.data import Dataset, DataLoader
-from torchvision import transforms
 
 from condition_cnn import ConditionCNN, photo_to_tensor
 from schema import CONDITIONS
@@ -30,10 +29,12 @@ CONFIG = {
     "learning_rate": 0.001,
     "weight_decay": 0.0001,
     "dropout": 0.3,
+    "width": 16,               # filters in the first conv block, each next block doubles it
     "patience": 25,            # stop if val loss has not improved for this many epochs
     "lr_patience": 5,          # halve the learning rate after this many epochs with no improvement
     "lr_factor": 0.5,
     "seed": 0,
+    "workers": 0,              # processes that load photos, more is faster on a GPU machine
     # augmentation, only used on training photos
     "augment": False,          # run 3 without augmentation scored best on val
     "flip": True,
@@ -78,6 +79,8 @@ def make_aug(config):
     """Random changes that keep the condition of the furniture the same."""
     if not config["augment"]:
         return None
+    # only needed for augmentation, so training without it works where torchvision is missing
+    from torchvision import transforms
     steps = []
     if config["flip"]:
         steps.append(transforms.RandomHorizontalFlip())
@@ -195,12 +198,14 @@ def plot_history(history, results_dir):
     left.plot(epochs, history["val_loss"], color=ORANGE, linestyle="--", label="val")
     left.set_xlabel("epoch")
     left.set_ylabel("loss")
+    left.set_title("CNN loss per epoch")
     left.legend()
 
     right.plot(epochs, history["train_accuracy"], color=BLUE, label="train")
     right.plot(epochs, history["val_accuracy"], color=ORANGE, linestyle="--", label="val")
     right.set_xlabel("epoch")
     right.set_ylabel("accuracy")
+    right.set_title("CNN accuracy per epoch")
     right.legend()
 
     figure.tight_layout()
@@ -221,6 +226,7 @@ def plot_conf_matrix(matrix, results_dir):
     axis.set_yticklabels(CONDITIONS)
     axis.set_xlabel("predicted")
     axis.set_ylabel("true")
+    axis.set_title("CNN on the test photos")
     figure.tight_layout()
     figure.savefig(os.path.join(results_dir, "confusion_matrix.png"), dpi=150)
     plt.close(figure)
@@ -247,11 +253,12 @@ def main(config):
     test_data = FurniturePhotos(config["csv_path"], "test", None)
     print(f"photos: train {len(train_data)}, val {len(val_data)}, test {len(test_data)}")
 
-    train_loader = DataLoader(train_data, batch_size=config["batch_size"], shuffle=True)
-    val_loader = DataLoader(val_data, batch_size=config["batch_size"])
-    test_loader = DataLoader(test_data, batch_size=config["batch_size"])
+    train_loader = DataLoader(train_data, batch_size=config["batch_size"], shuffle=True,
+                              num_workers=config["workers"])
+    val_loader = DataLoader(val_data, batch_size=config["batch_size"], num_workers=config["workers"])
+    test_loader = DataLoader(test_data, batch_size=config["batch_size"], num_workers=config["workers"])
 
-    model = ConditionCNN(dropout=config["dropout"]).to(device)
+    model = ConditionCNN(dropout=config["dropout"], width=config["width"]).to(device)
     loss_function = nn.CrossEntropyLoss()
     optimizer = torch.optim.Adam(model.parameters(), lr=config["learning_rate"],
                                  weight_decay=config["weight_decay"])
