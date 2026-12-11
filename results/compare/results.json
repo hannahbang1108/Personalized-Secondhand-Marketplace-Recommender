@@ -1,0 +1,51 @@
+{
+  "results": {
+    "GP": {
+      "seconds": 14.646208763122559,
+      "test": {
+        "rmse": 0.77450795189167,
+        "correlation_with_ratings": 0.773136800105702,
+        "correlation_with_true_scores": 0.8979435913983488,
+        "ndcg": 0.9652736682017492,
+        "inside_90_interval": 0.9024767801857585
+      },
+      "cold_start": {
+        "rmse": 0.7554147810236136,
+        "correlation_with_ratings": 0.793777135425651,
+        "correlation_with_true_scores": 0.9047310532797244,
+        "ndcg": 0.9323518392932229,
+        "inside_90_interval": 0.9109375
+      }
+    },
+    "NN": {
+      "seconds": 53.632514238357544,
+      "test": {
+        "rmse": 0.7644755196829767,
+        "correlation_with_ratings": 0.7796966563613531,
+        "correlation_with_true_scores": 0.8787203850425465,
+        "ndcg": 0.9679746028852876,
+        "inside_90_interval": 0.9078947368421053
+      },
+      "cold_start": {
+        "rmse": 0.7478587335696176,
+        "correlation_with_ratings": 0.7985993836526706,
+        "correlation_with_true_scores": 0.8800229734840019,
+        "ndcg": 0.9406596400580103,
+        "inside_90_interval": 0.9071875
+      }
+    }
+  },
+  "config": {
+    "models": "both",
+    "data_folder": "data",
+    "gp_settings_path": "models/gp_settings.json",
+    "nn_path": "models/nn_ensemble.pt",
+    "nn_results_path": "results/nn/results.json",
+    "results_dir": "results/compare",
+    "splits": [
+      "test",
+      "cold_start"
+    ],
+    "ndcg_k": 10
+  }
+}
