@@ -1,10 +1,11 @@
+import os
 import random
 import urllib.error
 
 import streamlit as st
 
 from constraints import geocode, filter_listings, load_listings, miles_between
-from match_scores import condition_text
+from match_scores import NN_PATH, condition_text
 from schema import Buyer, ITEMS_BY_CATEGORY, TRANSPORT_MODES, PRIORITIES
 from search import make_problem, shortest_distance, solve
 
@@ -12,6 +13,9 @@ ALL_ITEMS = {item: category
              for category, items in ITEMS_BY_CATEGORY.items()
              for item in items}
 MAX_ITEMS = 5  # the pickup route tries every order, so more items freezes the app
+# the neural network option only appears once train_nn.py has saved the ensemble
+MODELS = ["gp", "nn"] if os.path.exists(NN_PATH) else ["gp"]
+MODEL_NAMES = {"gp": "Gaussian process", "nn": "Neural network"}
 
 st.set_page_config(page_title="Secondhand Recommender")
 
@@ -96,9 +100,10 @@ if submitted:
                 "matched_address": matched_address,
                 "trip_miles": trip_miles,
                 "candidates": candidates,
-                # built once per submit so the route cache survives slider changes
-                "problem": (make_problem(buyer, (latitude, longitude), trip_miles, found)
-                            if found else None),
+                # built once per submit for each model, so the route cache survives
+                # slider changes and switching models doesn't rescore anything
+                "problems": ({model: make_problem(buyer, (latitude, longitude), trip_miles, found, model)
+                              for model in MODELS} if found else None),
             }
 
 if "results" in st.session_state:
@@ -117,9 +122,19 @@ if "results" in st.session_state:
         st.warning(f"No listings left for: {', '.join(missing)}. "
                    "Try raising your trip limit or your budget.")
 
-    problem = results["problem"]
-    if problem is not None:
+    problems = results["problems"]
+    if problems is not None:
         home = (buyer.home_latitude, buyer.home_longitude)
+
+        # the toggle lives outside the form, so switching reruns the search right away
+        model = "gp"
+        if len(problems) > 1:
+            st.subheader("Which matching model?")
+            model = st.radio("Matching model", list(problems), horizontal=True,
+                             format_func=MODEL_NAMES.get,
+                             help="Both predict how much you'd like each listing from your "
+                                  "three priorities. The search then uses those scores.")
+        problem = problems[model]
 
         st.subheader("What should the search favor?")
         # sliders live outside the form, so moving one reruns the page right away
@@ -167,7 +182,7 @@ if "results" in st.session_state:
                     st.caption(f"Seller {listing.seller_feedback_percent:g}% positive "
                                f"({listing.seller_review_count:,} reviews) · "
                                f"{'returns accepted' if listing.returns_accepted else 'no returns'} · "
-                               f"match score "
+                               f"{model.upper()} match score "
                                f"{problem['match_scores'][item_num][listing_num]:.2f}")
                     if listing.listing_url:
                         st.markdown(f"[View listing]({listing.listing_url})")

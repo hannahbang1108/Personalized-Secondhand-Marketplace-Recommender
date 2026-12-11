@@ -7,17 +7,20 @@ import numpy as np
 
 from condition_cnn import ConditionPredictor
 from gp_matching import load_sparse_gp
+from nn_matching import NNEnsemble
 from schema import CONDITIONS, buyer_to_features, listing_to_features
 
 
 GP_PATH = "models/gp_sparse.npz"
 CNN_PATH = "models/condition_cnn.pt"
+NN_PATH = "models/nn_ensemble.pt"
 # CNN answers saved ahead of time by the CNN check script, so photos are not downloaded again
 CONDITIONS_PATH = "data/photo_conditions.json"
 
 # loaded the first time they are needed, then reused
 loaded_gp = None
 loaded_cnn = None
+loaded_nn = None
 known_conditions = None
 
 
@@ -29,6 +32,14 @@ def get_models():
     if loaded_cnn is None and os.path.exists(CNN_PATH):
         loaded_cnn = ConditionPredictor(CNN_PATH)
     return loaded_gp, loaded_cnn
+
+
+def get_nn():
+    """The neural network ensemble, loaded once."""
+    global loaded_nn
+    if loaded_nn is None:
+        loaded_nn = NNEnsemble(NN_PATH)
+    return loaded_nn
 
 
 def condition_for(listing):
@@ -70,8 +81,9 @@ def listing_feats_with_cnn(listing):
     return features
 
 
-def score_listings(buyer, listings):
+def score_listings(buyer, listings, model="gp"):
     """Predicted rating on the 1 to 5 scale and its variance for each listing, for this buyer.
+    model is "gp" (the sparse GP) or "nn" (the neural network ensemble).
     Returns two arrays with one value per listing."""
     gp, cnn = get_models()
     listing_rows = []
@@ -79,4 +91,6 @@ def score_listings(buyer, listings):
         listing_rows.append(listing_feats_with_cnn(listing))
     listing_rows = np.array(listing_rows)                                  # n, 9
     buyer_rows = np.tile(buyer_to_features(buyer), (len(listings), 1))    # n, 3
+    if model == "nn":
+        return get_nn().predict(buyer_rows, listing_rows)
     return gp.predict(buyer_rows, listing_rows)

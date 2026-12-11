@@ -28,6 +28,7 @@ Build GP matching model,Done,Tarun,14-Nov
 Add transport-mode distance limits (constraints.py),Done,Hannah,15-Nov
 Simulated annealing search (search.py),Done,Hannah,15-Nov
 Add price and trip-distance sliders (app.py),Done,Hannah,15-Nov
+Mercari real world data with census and amazon ratings,Done,Manav,18-Nov
 TA check-in 2,In Progress,Everyone,20-Nov
 Add sparse GP for scaling,In Progress,Tarun,22-Nov
 Evaluate GP matching model,In Progress,Tarun,23-Nov
@@ -40,6 +41,8 @@ Test feature encoding (test_schema.py),Done,Hannah,5-Dec
 Test distances, address lookup and filtering (test_constraints.py),Done,Hannah,6-Dec
 Test stand-in match scorer (test_match_scoring.py),Done,Hannah,6-Dec
 Test routes, energy, hill climbing and annealing (test_search.py),Done,Hannah,6-Dec
+Neural network comparison,Done,Manav,9-Dec
+NN and GP comparison toggle,Done,Manav,9-Dec
 Repo cleanup and README,To Do,Everyone,11-Dec
 Write executive summary,To Do,Everyone,11-Dec
 Prepare for walkthrough demo,To Do,Everyone,11-Dec
