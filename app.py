@@ -4,9 +4,11 @@ import urllib.error
 
 import streamlit as st
 
+from condition_cnn import check_photo_qual, open_photo
 from constraints import geocode, filter_listings, load_listings, miles_between
-from match_scores import NN_PATH, condition_text
-from schema import Buyer, ITEMS_BY_CATEGORY, TRANSPORT_MODES, PRIORITIES
+from match_scores import NN_PATH, condition_text, get_models
+from prepare_cnn_data import load_image
+from schema import Buyer, CONDITIONS, ITEMS_BY_CATEGORY, TRANSPORT_MODES, PRIORITIES
 from search import make_problem, shortest_distance, solve
 
 ALL_ITEMS = {item: category
@@ -16,19 +18,70 @@ MAX_ITEMS = 5  # the pickup route tries every order, so more items freezes the a
 # the neural network option only appears once train_nn.py has saved the ensemble
 MODELS = ["gp", "nn"] if os.path.exists(NN_PATH) else ["gp"]
 MODEL_NAMES = {"gp": "Gaussian process", "nn": "Neural network"}
+# listing files the app can search, the real listings are only on our own computers
+LISTING_FILES = {"Mock listings (no photos)": "data/listings.json",
+                 "Demo furniture listings with photos": "data/demo_listings.json"}
+if os.path.exists("data/real_listings.json"):
+    LISTING_FILES["Real Boston listings"] = "data/real_listings.json"
 
 st.set_page_config(page_title="Secondhand Recommender")
 
 
 # Loads the listings once and reuses them on every rerun of the page.
 @st.cache_data
-def get_listings():
-    return load_listings()
+def get_listings(path):
+    return load_listings(path)
+
+
+def show_photo(listing):
+    """First photo of the listing, or a note when there is none."""
+    if len(listing.image_urls) == 0:
+        st.caption("Image not available")
+        return
+    photo = listing.image_urls[0]
+    if not photo.startswith("http") and not os.path.exists(photo):
+        st.caption("Image not available")
+        return
+    st.image(photo, width=250)
 
 
 st.title("Secondhand Marketplace Recommender")
 
+# Lets anyone try the condition CNN on one photo, from a link or a file.
+with st.sidebar:
+    st.header("Check a furniture photo")
+    st.caption("The CNN guesses the condition from one photo. "
+               "Try a photo from demo/photos in the repo, or a link to a furniture photo.")
+    photo_url = st.text_input("Photo link", placeholder="https://...").strip()
+    photo_file = st.file_uploader("Or upload a photo", type=["jpg", "jpeg", "png", "webp"])
+    if photo_url or photo_file is not None:
+        gp, cnn = get_models()
+        photo = None
+        try:
+            if photo_file is not None:
+                photo = load_image(photo_file)
+            else:
+                photo = open_photo(photo_url)
+        except Exception:
+            st.error("Couldn't open that photo. Check the link, it should end in an image file.")
+        if photo is not None and cnn is None:
+            st.error("The CNN weights are missing from models/.")
+        elif photo is not None:
+            st.image(photo)
+            good_enough, reason = check_photo_qual(photo)
+            if not good_enough:
+                st.warning(f"The app would skip this photo for a listing: {reason}.")
+            probabilities = cnn.photo_probs(photo)
+            top = int(probabilities.argmax())
+            st.write(f"**CNN guess: {CONDITIONS[top].replace('_', ' ')}** "
+                     f"({probabilities[top]:.0%})")
+            for name, chance in zip(CONDITIONS, probabilities):
+                st.progress(float(chance), text=f"{name.replace('_', ' ')} {chance:.0%}")
+
 with st.form("onboarding"):
+    listing_choice = st.radio("Which listings should we search?", list(LISTING_FILES),
+                              help="The demo listings are furniture only, try a desk, "
+                                   "dresser and dining table.")
     name = st.text_input("Your name").strip()
     budget = st.number_input("Total budget for everything ($)", min_value=1.0,
                              value=None, step=10.0)
@@ -92,7 +145,7 @@ if submitted:
                       trip_miles=trip_miles)
         with st.spinner("Scoring listings..."):
             candidates = filter_listings(buyer, (latitude, longitude), trip_miles,
-                                        get_listings())
+                                        get_listings(LISTING_FILES[listing_choice]))
             # search over the items that have at least one listing
             found = {item: options for item, options in candidates.items() if options}
             st.session_state.results = {
@@ -175,6 +228,7 @@ if "results" in st.session_state:
                 with st.container(border=True):
                     st.markdown(f"**{problem['item_names'][item_num].capitalize()}:** "
                                 f"{listing.title}")
+                    show_photo(listing)
                     st.write(f"${listing.price:,.2f} · "
                              f"{condition_text(listing)} · "
                              f"{away:.1f} mi from home")
