@@ -10,7 +10,7 @@ This project recommends the best **combination** of listings for a buyer's whole
 
 ```
 Listings ──► 1. Condition from photos ──► 2. Hard constraints ──► 3. Matching model ──► 4. Combination search ──► Recommendations
-              (CNN)                         (filtering)               (Gaussian process)      (simulated annealing)
+              (CNN)                         (filtering)               (Gaussian process or Neural Netowrk)      (simulated annealing)
 ```
 
 In the code, step 2 runs first: the hard constraints filter the listings, and only the listings that are left get a condition from the CNN and a match score from the GP.
@@ -19,7 +19,7 @@ In the code, step 2 runs first: the hard constraints filter the listings, and on
 |---|---|---|
 | 1. Condition from photos | CNN trained from scratch to predict condition from listing photos | **Done** for furniture (trained on real photos) |
 | 2. Hard constraints | Removes listings not on the shopping list, over budget, too far to fit in the buyer's pickup trip, or out of reach of their transport modes | **Done** |
-| 3. Matching model | Gaussian process trained on buyers' ratings of listings | **Done** (trained on mock ratings) |
+| 3. Matching model | Gaussian process trained on buyers' ratings of listings compared to a Neural Network and the User can switch between them | **Done** (trained on mock ratings) |
 | 4. Combination search | Simulated annealing picks one listing per item, trading off match score against price and trip distance with buyer-controlled sliders | **Done** |
 
 All AI methods are implemented from scratch in Python, NumPy, and PyTorch, with no pretrained models.
@@ -34,8 +34,10 @@ All AI methods are implemented from scratch in Python, NumPy, and PyTorch, with 
 - **Mock data:** simulated buyers, listings with realistic titles, and buyer ratings of listings for training the matching model. The mock listings have no photos and no links, so the app shows the seller's stated condition for them and no "View listing" link.
 - **Condition from photos:** a CNN trained from scratch on real furniture and listing photos predicts condition (fair, good, like new), with a photo quality check. Its answer is mixed with the seller's stated condition by how confident it is. It is used only for furniture listings that have photos.
 - **Matching model:** a Gaussian process trained on the simulated buyers' 1 to 5 ratings predicts how well each listing matches a buyer. It is evaluated with RMSE, ranking quality (NDCG@10), interval calibration, cold start buyers, and a learning curve.
+- **Neural network comparison:** a deep ensemble of 5 networks trained on the same ratings predicts the same output as the GP (a 1 to 5 rating and its uncertainty) and is evaluated with the same metrics, plus a learning curve and a model capacity experiment.
+- **Matching model toggle:** the app lets the buyer switch between the GP and the neural network. Both score the listings once when the form is submitted, so switching is instant.
 - **Loading messages:** the app shows a spinner while it looks up the address, scores the listings, and searches.
-- **Evaluation:** `evaluate.py` compares the search with a lowest-price baseline and with trying every combination, on mock buyers, and grades the picks with each buyer's true preferences.
+- **Evaluation:** `evaluate.py` compares the search with a lowest-price baseline and with trying every combination, on mock buyers, and grades the picks with each buyer's true preferences. It also checks how the price and trip slider weights change the picks.
 - **Tests:** 70 pytest tests for the feature encoding, hard constraints, the mock buyers' true scores, and search.
 
 ### What we mean by condition
@@ -127,13 +129,15 @@ python -m streamlit run app.py
 
 This opens the app in your browser. The mock listings are scattered within 50 miles of downtown Boston, so use an address in that area, for example `1 City Hall Sq, Boston, MA` with a budget of 300, a trip limit of 30 miles, a shopping list of desk, sofa, and tv, and car selected as a transport mode (walk-only buyers only see listings within 3 miles, so they may have few or no matches). After you click "Find listings", the app shows the best combination, and the price and trip distance sliders below the listing counts change which combination it picks.
 
+If `models/nn_ensemble.pt` is present, a toggle above the sliders switches the matching model between the GP and the neural network.
+
 **Compare the search with the baselines:**
 
 ```
 python evaluate.py
 ```
 
-It may take a minute or more. It prints averages over 60 mock buyers for simulated annealing and for picking the cheapest listing for each item (true score, total price, trip length, and how often each stays within the budget and trip limit). The search picks using the trained matching model, but the picks are graded with each buyer's true preferences from `data/true_weights.json`, so the model is not grading itself. It also checks how often annealing finds the same answer as trying every combination, for shopping lists small enough to try.
+It may take a minute or more. It prints averages over 60 mock buyers for simulated annealing and for picking the cheapest listing for each item (true score, total price, trip length, and how often each stays within the budget and trip limit). The search picks using the trained matching model, but the picks are graded with each buyer's true preferences from `data/true_weights.json`, so the model is not grading itself. It also checks how often annealing finds the same answer as trying every combination, for shopping lists small enough to try. Last, it reruns the search for the same buyers with different price and trip slider weights (including turning each one off) and prints the average true score, total price, and trip length for each setting, to check that the sliders change the picks the way they should.
 
 **Run the tests:**
 
@@ -152,6 +156,14 @@ python compare_sparse_gp.py
 
 `train_gp.py` tunes the GP settings by maximizing the log marginal likelihood on the `train` ratings, then reports RMSE, ranking quality (NDCG@10), calibration, cold start, and a learning curve on `test` and `cold_start`. It saves the settings to `models/gp_settings.json` and the results to `results/gp/`. `compare_sparse_gp.py` compares the sparse GP (inducing points) with the exact GP for accuracy and speed, and saves the sparse model the app and search use to `models/gp_sparse.npz` and the comparison to `results/gp_sparse/`.
 
+**Train the matching model (neural network):**
+
+```
+python train_nn.py
+```
+
+Trains a deep ensemble of 5 networks (two hidden layers of 32 units each) that predicts the same output as the GP: a rating from 1 to 5 and its uncertainty. It reports the same metrics as the GP (using `eval_split` from `train_gp.py`) and compares with guessing the average rating and with linear regression. It then runs a learning curve and a model capacity experiment. It saves the model the app uses to `models/nn_ensemble.pt`, and the results and graphs to `results/nn/`. Takes about two minutes on a laptop.
+
 **Train the condition CNN:**
 
 ```
@@ -166,9 +178,12 @@ This needs the furniture photos in `data/raw/furniture_age/images/` (not in the 
 ```
 python -m tests.cnn_tests
 python -m tests.gp_tests
+python -m tests.nn_tests
 ```
 
 These are not run by `python -m pytest`. The GP checks work as is. The CNN training check reads `data/cnn_images.csv`, which is in the repo, but the photos it points to in `data/cnn_images/` are not. To make them, add the raw furniture photos and run `prepare_cnn_data.py` (above).
+
+The neural network checks also work as is; they use the saved model in `models/nn_ensemble.pt` and the results in `results/nn/`.
 
 ## 4. Code Organization
 
@@ -177,7 +192,7 @@ These are not run by `python -m pytest`. The GP checks work as is. The CNN train
 | `app.py` | Streamlit app: onboarding form, the price and trip distance sliders, and the recommended combination. |
 | `constraints.py` | Step 2: address lookup, straight-line distances, and the hard-constraint filter (shopping list, budget, trip limit, transport reach). |
 | `search.py` | Step 4: builds the search problem, finds the shortest pickup loop, and runs hill climbing and simulated annealing to pick one listing per item. |
-| `evaluate.py` | Compares the search with a lowest-price baseline and with trying every combination. |
+| `evaluate.py` | Compares the search with a lowest-price baseline and with trying every combination, and checks how the slider weights change the picks. |
 | `condition_cnn.py` | Step 1: the CNN, the photo quality check, and the predictor that turns listing photos into a condition score. It mixes the CNN's answer with the seller's stated condition by how confident the CNN is, and uses the seller's condition alone when the listing is not furniture or has no usable photo. |
 | `prepare_cnn_data.py` | Prepares the furniture photos for training the CNN. |
 | `train_cnn.py` | Trains the CNN and picks its confidence cutoff on the validation photos. |
@@ -186,6 +201,8 @@ These are not run by `python -m pytest`. The GP checks work as is. The CNN train
 | `gp_matching.py` | Step 3: exact and sparse Gaussian process, from scratch in NumPy. |
 | `train_gp.py` | Tunes and evaluates the GP. |
 | `compare_sparse_gp.py` | Compares the sparse GP with the exact GP and saves the model the search uses. |
+| `nn_matching.py` | Step 3 (comparison): the neural network and the loader the app uses for the saved ensemble. |
+| `train_nn.py` | Trains and evaluates the neural network ensemble, runs the learning curve and capacity experiments, and saves the model the app uses. |
 | `match_scores.py` | Connects steps 1 and 3 to the search: the predicted match score for each listing. |
 | `schema.py` | Defines the `Listing` and `Buyer` formats and turns a listing into the feature vector the matching model uses. Every data source (mock now, real data later) must produce this format. |
 | `mock_listings.py` | Mock listings with realistic titles, prices, seller details, and locations. To be replaced by real listings later. |
@@ -194,7 +211,9 @@ These are not run by `python -m pytest`. The GP checks work as is. The CNN train
 | `requirements.txt` | Python packages to install (includes PyTorch and pytest). |
 | `models/` | Trained models: `gp_sparse.npz` (used by the app and search), `gp_settings.json` (tuned GP settings), `condition_cnn_listings_clean.pt` (the CNN the app uses), and `condition_cnn.pt`, `condition_cnn_augment.pt`, and the other `condition_cnn_listings*.pt` files (earlier training runs, kept for comparison). |
 | `results/` | Plots and result files from training and evaluating the GP (`gp/`, `gp_sparse/`) and the CNN (`cnn_listings_clean/` is the model used, the other `cnn*/` folders are earlier runs, all compared in `cnn_comparison.md`, and `cnn_real_compare/` checks them on real listings). |
-| `tests/` | pytest tests: `test_schema.py` (feature encoding), `test_constraints.py` (distances, address lookup, filtering), `test_match_scoring.py` (`true_score`, the mock buyers' true preferences), and `test_search.py` (routes, energy, hill climbing, annealing, sliders). Also `cnn_tests.py` and `gp_tests.py`, quick checks for the CNN and the GP that are run on their own (see above). |
+| `models/nn_ensemble.pt` | The trained neural network ensemble the app can switch to (made by `train_nn.py`). |
+| `results/nn/` | Results, predictions, and the five graphs from `train_nn.py`: training loss, error, training time and fit quality against training ratings, and model capacity against error. |
+| `tests/` | pytest tests: `test_schema.py` (feature encoding), `test_constraints.py` (distances, address lookup, filtering), `test_match_scoring.py` (`true_score`, the mock buyers' true preferences), and `test_search.py` (routes, energy, hill climbing, annealing, sliders). Also `cnn_tests.py`, `gp_tests.py` and `nn_tests.py`, quick checks for the CNN, the GP and the neural network that are run on their own (see above). |
 | `cs5100 project_tracker.csv` | Team task tracker. |
 
 ### Generated data (`data/`)
@@ -215,6 +234,8 @@ The GP predicts a buyer's 1 to 5 rating for a listing from two sets of numbers (
 - **Listing:** 9 features, each scaled to roughly 0 to 1: `condition`, `seller_negative_feedback`, `seller_review_count`, `business_seller`, `returns_accepted`, `mentions_damage`, `brand_budget`, `brand_mid`, `brand_premium` (brand is compared with unbranded)
 
 Its kernel multiplies a buyer similarity by a listing similarity, so two buyer and listing pairs count as similar only if both the buyers and the listings are similar. Price and distance are not part of the match score; they are handled by the hard constraints and the combination search.
+
+The neural network uses the same 12 numbers as its input and learns how they combine, so the GP and the neural network can be compared directly.
 
 ### How the simulated buyers rate listings
 

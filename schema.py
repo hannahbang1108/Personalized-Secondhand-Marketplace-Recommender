@@ -1,11 +1,3 @@
-"""
-The shared data formats for the whole project.
-
-Every data source (the mock generators now, the eBay adapter later) must
-produce Listing and Buyer objects in exactly this format. The rest of the
-system (matching model, constraints, search) only ever reads these objects,
-so switching data sources never requires changes anywhere else.
-"""
 from dataclasses import dataclass
 import numpy as np
 
@@ -33,20 +25,19 @@ PRIORITIES = ["condition", "seller_trust", "brand"]
 @dataclass
 class Listing:
     listing_id: str
-    title: str                     # what the seller wrote, e.g. "IKEA 6-Drawer Dresser"
-    item: str                      # one of ITEMS_BY_CATEGORY[category], e.g. "dresser"
-    category: str                  # one of CATEGORIES
-    condition: str                 # one of CONDITIONS, as stated by the seller for now
-    seller_feedback_percent: float # eBay: seller.feedbackPercentage, e.g. 99.2
-    seller_review_count: int       # eBay: seller.feedbackScore
-    business_seller: bool          # eBay: seller.sellerAccountType is BUSINESS
+    title: str
+    item: str # one of ITEMS_BY_CATEGORY[category], e.g. "dresser"
+    category: str
+    condition: str
+    seller_feedback_percent: float
+    seller_review_count: int
+    business_seller: bool
     returns_accepted: bool
-    brand_tier: str                # one of BRAND_TIERS
-    mentions_damage: bool          # description mentions scratches, wear, stains, etc.
+    brand_tier: str
+    mentions_damage: bool
     # Input for the condition CNN (step 1).
-    image_urls: list               # eBay: image.imageUrl + additionalImages; empty for mock listings
-    # The fields below are used by the hard constraints and the search.
-    # They are deliberately NOT part of the match score.
+    image_urls: list # image.imageUrl + additionalImages; empty for mock listings
+    # The fields below are used by the hard constraints and the search & deliberately NOT part of match score.
     price: float
     latitude: float
     longitude: float
@@ -59,8 +50,8 @@ class Buyer:
     """A buyer's answers to the app's onboarding form."""
     buyer_id: str
     name: str
-    priorities: dict               # each of PRIORITIES -> rating from 1 to 5
-    transport: list                # modes they're willing to use, e.g. ["walk", "transit"]
+    priorities: dict # rating from 1 to 5
+    transport: list  # modes they're willing to use, e.g. ["walk", "transit"]
     budget: float
     shopping_list: list            # e.g. [{"item": "desk", "category": "furniture"}]
     home_latitude: float           # from the buyer's address
@@ -93,7 +84,7 @@ def listing_to_features(listing: Listing) -> np.ndarray:
     # fair = 0, good = 0.5, like new = 1
     condition_score = CONDITIONS.index(listing.condition) / (len(CONDITIONS) - 1)
 
-    # Almost every eBay seller sits between 98% and 100% positive, so the raw
+    # We observed that eBay sellers are near 100% positive, so the raw
     # percentage barely varies. Measuring the distance below 100% on a log
     # scale spreads those sellers out: 100% -> 0, 99% -> 0.7, 90% -> 2.4.
     negative_feedback = np.log1p(100.0 - listing.seller_feedback_percent)

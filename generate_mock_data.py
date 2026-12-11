@@ -1,25 +1,3 @@
-"""
-Generate the mock dataset for the matching model.
-
-Run it with:
-    python generate_mock_data.py
-    python generate_mock_data.py --buyers 500 --consistency 3
-
-It writes four files into data/:
-    listings.json       the listings
-    buyers.json         each buyer's onboarding-form answers
-    comparisons.csv     every rating a buyer gave a listing, from 1 to 5
-    true_weights.json   each buyer's true preferences (the answer key, never
-                        used for training)
-
-Each row of comparisons.csv has a `split` column, following the course notes
-on model training:
-    train       used to fit the model's weights
-    val         used to tune settings like the learning rate
-    test        used once at the end, for a fair final accuracy number
-    cold_start  answers from buyers held out entirely, to test how well the
-                model handles brand-new buyers
-"""
 import argparse
 import csv
 import json

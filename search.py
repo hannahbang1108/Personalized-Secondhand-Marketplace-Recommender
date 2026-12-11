@@ -11,12 +11,13 @@ def total(table, state):
 
 # Sets up the search problem of picking one listing for each item on the shopping list.
 # A state is a tuple with one listing_num per item, e.g. (3, 0, 12) = 4th desk, 1st sofa, 13th tv.
-def make_problem(buyer, home, trip_limit, candidates):
+def make_problem(buyer, home, trip_limit, candidates, model="gp"):
     # listings_by_item[item_num][listing_num] is a Listing
     listings_by_item = list(candidates.values())
 
     # match scores come from the step 3 model, scored once so it never reruns during the search
-    raw = [list(score_listings(buyer, listings)[0]) for listings in listings_by_item]
+    # model is "gp" or "nn", the matching model whose predicted ratings become the match scores
+    raw = [list(score_listings(buyer, listings, model)[0]) for listings in listings_by_item]
     flat = [score for scores in raw for score in scores]
     low, high = min(flat), max(flat)
     # rescaled to 0..1 (same shift and divisor for every listing) to match the price and trip terms
@@ -35,6 +36,7 @@ def make_problem(buyer, home, trip_limit, candidates):
 
     return {
         "buyer": buyer,
+        "model": model,
         "home": home,
         "price_weight": 1.0,
         "trip_weight": 1.0,
