@@ -131,6 +131,16 @@ This opens the app in your browser. The mock listings are scattered within 50 mi
 
 If `models/nn_ensemble.pt` is present, a toggle above the sliders switches the matching model between the GP and the neural network.
 
+Each recommended listing shows its first photo, or "Image not available" when it has none (the mock listings have no photos).
+
+**Try the CNN in the app (demo examples):**
+
+1. At the top of the form, pick **Demo furniture listings with photos**. These are 9 furniture listings in Boston, each with one real photo from `demo/photos/`.
+2. Fill in the form with, for example, name `Demo`, budget 400, car, address `360 Huntington Ave, Boston, MA`, trip limit 30 miles, shopping list desk, dresser, and dining table, and condition priority 5.
+3. Each pick shows its photo and a line like "photos say fair (86%), seller says good". On some demo listings the seller's condition is different from what the photo shows on purpose, so you can see the CNN pull the condition score toward the photo when it is confident, and leave it close to the seller's answer when it is not.
+
+The sidebar, **Check a furniture photo**, runs the CNN on any single photo: paste a link to a furniture photo, or upload one of the files in `demo/photos/`. It shows the CNN's chance for fair, good, and like new, and warns if the photo would fail the quality check. `demo/photos.csv` lists the condition the dataset gives each demo photo, so you can compare. The demo photos come from the test split of the furniture age dataset (Li, 2025, figshare, doi:10.6084/m9.figshare.28831787.v2), which the CNN never trained on. They were picked because the CNN mostly gets them right, so they show how the app works, not how accurate the CNN is; see `results/cnn_comparison.md` for that.
+
 **Compare the search with the baselines:**
 
 ```
@@ -197,6 +207,7 @@ The neural network checks also work as is; they use the saved model in `models/n
 | `prepare_cnn_data.py` | Prepares the furniture photos for training the CNN. |
 | `train_cnn.py` | Trains the CNN and picks its confidence cutoff on the validation photos. |
 | `train_cnn_listings.py` | Trains the CNN on listing photos plus the furniture photos, with options for a wider model or only clearly labeled listings. |
+| `make_demo_listings.py` | Makes the demo furniture listings and their photos (`data/demo_listings.json`, `demo/photos/`) from the furniture test photos. |
 | `check_cnn_listings.py` | Checks the CNN on real listing photos against the seller's condition, and saves its answers so the app does not download photos again. |
 | `gp_matching.py` | Step 3: exact and sparse Gaussian process, from scratch in NumPy. |
 | `train_gp.py` | Tunes and evaluates the GP. |
@@ -225,6 +236,7 @@ The neural network checks also work as is; they use the saved model in `models/n
 | `comparisons.csv` | Every rating a simulated buyer gives a listing, with a `split` column: `train` (fit the model), `val` (tune settings), `test` (final evaluation, used once), `cold_start` (buyers held out entirely) | Model training and evaluation |
 | `true_weights.json` | Each simulated buyer's true preferences (the answer key) | **Evaluation only**: `evaluate.py` grades picks with it, and training never sees it |
 | `cnn_images.csv` | Prepared furniture photos with their condition and split (made by `prepare_cnn_data.py`) | CNN training |
+| `demo_listings.json` | 9 demo furniture listings with photos in `demo/photos/` (made by `make_demo_listings.py`) | The app's demo option |
 
 ### What the matching model sees
 
