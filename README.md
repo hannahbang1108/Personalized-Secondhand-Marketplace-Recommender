@@ -37,7 +37,7 @@ All AI methods are implemented from scratch in Python, NumPy, and PyTorch, with 
 - **Neural network comparison:** a deep ensemble of 5 networks trained on the same ratings predicts the same output as the GP (a 1 to 5 rating and its uncertainty) and is evaluated with the same metrics, plus a learning curve and a model capacity experiment.
 - **Matching model toggle:** the app lets the buyer switch between the GP and the neural network. Both score the listings once when the form is submitted, so switching is instant.
 - **Loading messages:** the app shows a spinner while it looks up the address, scores the listings, and searches.
-- **Evaluation:** `evaluate.py` compares the search with a lowest-price baseline and with trying every combination, on mock buyers, and grades the picks with each buyer's true preferences.
+- **Evaluation:** `evaluate.py` compares the search with a lowest-price baseline and with trying every combination, on mock buyers, and grades the picks with each buyer's true preferences. It also checks how the price and trip slider weights change the picks.
 - **Tests:** 70 pytest tests for the feature encoding, hard constraints, the mock buyers' true scores, and search.
 
 ### What we mean by condition
@@ -137,7 +137,7 @@ If `models/nn_ensemble.pt` is present, a toggle above the sliders switches the m
 python evaluate.py
 ```
 
-It may take a minute or more. It prints averages over 60 mock buyers for simulated annealing and for picking the cheapest listing for each item (true score, total price, trip length, and how often each stays within the budget and trip limit). The search picks using the trained matching model, but the picks are graded with each buyer's true preferences from `data/true_weights.json`, so the model is not grading itself. It also checks how often annealing finds the same answer as trying every combination, for shopping lists small enough to try.
+It may take a minute or more. It prints averages over 60 mock buyers for simulated annealing and for picking the cheapest listing for each item (true score, total price, trip length, and how often each stays within the budget and trip limit). The search picks using the trained matching model, but the picks are graded with each buyer's true preferences from `data/true_weights.json`, so the model is not grading itself. It also checks how often annealing finds the same answer as trying every combination, for shopping lists small enough to try. Last, it reruns the search for the same buyers with different price and trip slider weights (including turning each one off) and prints the average true score, total price, and trip length for each setting, to check that the sliders change the picks the way they should.
 
 **Run the tests:**
 
@@ -192,7 +192,7 @@ The neural network checks also work as is; they use the saved model in `models/n
 | `app.py` | Streamlit app: onboarding form, the price and trip distance sliders, and the recommended combination. |
 | `constraints.py` | Step 2: address lookup, straight-line distances, and the hard-constraint filter (shopping list, budget, trip limit, transport reach). |
 | `search.py` | Step 4: builds the search problem, finds the shortest pickup loop, and runs hill climbing and simulated annealing to pick one listing per item. |
-| `evaluate.py` | Compares the search with a lowest-price baseline and with trying every combination. |
+| `evaluate.py` | Compares the search with a lowest-price baseline and with trying every combination, and checks how the slider weights change the picks. |
 | `condition_cnn.py` | Step 1: the CNN, the photo quality check, and the predictor that turns listing photos into a condition score. It uses the seller's stated condition when the CNN is not confident or the listing is not furniture. |
 | `prepare_cnn_data.py` | Prepares the furniture photos for training the CNN. |
 | `train_cnn.py` | Trains the CNN and picks its confidence cutoff on the validation photos. |
