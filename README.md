@@ -10,7 +10,7 @@ This project recommends the best **combination** of listings for a buyer's whole
 
 ```
 Listings ──► 1. Condition from photos ──► 2. Hard constraints ──► 3. Matching model ──► 4. Combination search ──► Recommendations
-              (CNN)                         (filtering)               (Gaussian process)      (simulated annealing)
+              (CNN)                         (filtering)               (Gaussian process or Neural Netowrk)      (simulated annealing)
 ```
 
 In the code, step 2 runs first: the hard constraints filter the listings, and only the listings that are left get a condition from the CNN and a match score from the GP.
