@@ -1,0 +1,173 @@
+[
+  {
+    "listing_id": "D001",
+    "title": "Walnut console desk with drawer",
+    "item": "desk",
+    "category": "furniture",
+    "condition": "like_new",
+    "seller_feedback_percent": 98.0,
+    "seller_review_count": 25,
+    "business_seller": false,
+    "returns_accepted": false,
+    "brand_tier": "unbranded",
+    "mentions_damage": false,
+    "image_urls": [
+      "demo/photos/demo_01.jpg"
+    ],
+    "price": 120.0,
+    "latitude": 42.3503,
+    "longitude": -71.081
+  },
+  {
+    "listing_id": "D002",
+    "title": "Solid wood writing desk, two drawers",
+    "item": "desk",
+    "category": "furniture",
+    "condition": "good",
+    "seller_feedback_percent": 98.0,
+    "seller_review_count": 25,
+    "business_seller": false,
+    "returns_accepted": false,
+    "brand_tier": "unbranded",
+    "mentions_damage": false,
+    "image_urls": [
+      "demo/photos/demo_02.jpg"
+    ],
+    "price": 95.0,
+    "latitude": 42.3388,
+    "longitude": -71.0765
+  },
+  {
+    "listing_id": "D003",
+    "title": "Light oak low dresser, four doors",
+    "item": "dresser",
+    "category": "furniture",
+    "condition": "good",
+    "seller_feedback_percent": 98.0,
+    "seller_review_count": 25,
+    "business_seller": false,
+    "returns_accepted": false,
+    "brand_tier": "unbranded",
+    "mentions_damage": false,
+    "image_urls": [
+      "demo/photos/demo_03.jpg"
+    ],
+    "price": 160.0,
+    "latitude": 42.3467,
+    "longitude": -71.0972
+  },
+  {
+    "listing_id": "D004",
+    "title": "Tall five drawer dresser",
+    "item": "dresser",
+    "category": "furniture",
+    "condition": "good",
+    "seller_feedback_percent": 98.0,
+    "seller_review_count": 25,
+    "business_seller": false,
+    "returns_accepted": false,
+    "brand_tier": "unbranded",
+    "mentions_damage": false,
+    "image_urls": [
+      "demo/photos/demo_04.jpg"
+    ],
+    "price": 140.0,
+    "latitude": 42.3327,
+    "longitude": -71.1036
+  },
+  {
+    "listing_id": "D005",
+    "title": "Vintage wooden cabinet dresser",
+    "item": "dresser",
+    "category": "furniture",
+    "condition": "like_new",
+    "seller_feedback_percent": 98.0,
+    "seller_review_count": 25,
+    "business_seller": false,
+    "returns_accepted": false,
+    "brand_tier": "unbranded",
+    "mentions_damage": false,
+    "image_urls": [
+      "demo/photos/demo_05.jpg"
+    ],
+    "price": 130.0,
+    "latitude": 42.3318,
+    "longitude": -71.1212
+  },
+  {
+    "listing_id": "D006",
+    "title": "Wood dining table with glass top",
+    "item": "dining table",
+    "category": "furniture",
+    "condition": "good",
+    "seller_feedback_percent": 98.0,
+    "seller_review_count": 25,
+    "business_seller": false,
+    "returns_accepted": false,
+    "brand_tier": "unbranded",
+    "mentions_damage": false,
+    "image_urls": [
+      "demo/photos/demo_06.jpg"
+    ],
+    "price": 150.0,
+    "latitude": 42.3539,
+    "longitude": -71.1337
+  },
+  {
+    "listing_id": "D007",
+    "title": "Round bistro table with two chairs",
+    "item": "dining table",
+    "category": "furniture",
+    "condition": "good",
+    "seller_feedback_percent": 98.0,
+    "seller_review_count": 25,
+    "business_seller": false,
+    "returns_accepted": false,
+    "brand_tier": "unbranded",
+    "mentions_damage": false,
+    "image_urls": [
+      "demo/photos/demo_07.jpg"
+    ],
+    "price": 110.0,
+    "latitude": 42.3097,
+    "longitude": -71.1151
+  },
+  {
+    "listing_id": "D008",
+    "title": "Modern walnut coffee table with drawer",
+    "item": "coffee table",
+    "category": "furniture",
+    "condition": "like_new",
+    "seller_feedback_percent": 98.0,
+    "seller_review_count": 25,
+    "business_seller": false,
+    "returns_accepted": false,
+    "brand_tier": "unbranded",
+    "mentions_damage": false,
+    "image_urls": [
+      "demo/photos/demo_08.jpg"
+    ],
+    "price": 90.0,
+    "latitude": 42.3736,
+    "longitude": -71.1097
+  },
+  {
+    "listing_id": "D009",
+    "title": "Wave shaped wooden bookshelf",
+    "item": "bookshelf",
+    "category": "furniture",
+    "condition": "like_new",
+    "seller_feedback_percent": 98.0,
+    "seller_review_count": 25,
+    "business_seller": false,
+    "returns_accepted": false,
+    "brand_tier": "unbranded",
+    "mentions_damage": false,
+    "image_urls": [
+      "demo/photos/demo_09.jpg"
+    ],
+    "price": 85.0,
+    "latitude": 42.3016,
+    "longitude": -71.0676
+  }
+]

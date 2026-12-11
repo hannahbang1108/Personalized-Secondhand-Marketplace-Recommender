@@ -1,0 +1,10 @@
+photo,item,dataset_condition,seller_condition
+demo/photos/demo_01.jpg,desk,like_new,like_new
+demo/photos/demo_02.jpg,desk,fair,good
+demo/photos/demo_03.jpg,dresser,like_new,good
+demo/photos/demo_04.jpg,dresser,good,good
+demo/photos/demo_05.jpg,dresser,fair,like_new
+demo/photos/demo_06.jpg,dining table,good,good
+demo/photos/demo_07.jpg,dining table,fair,good
+demo/photos/demo_08.jpg,coffee table,like_new,like_new
+demo/photos/demo_09.jpg,bookshelf,good,like_new
