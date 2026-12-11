@@ -1,0 +1,56 @@
+Wed Dec  9 00:08:48 2026       
++---------------------------------------------------------------------------------------+
+| NVIDIA-SMI 545.23.08              Driver Version: 545.23.08    CUDA Version: 12.3     |
+|-----------------------------------------+----------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id        Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |         Memory-Usage | GPU-Util  Compute M. |
+|                                         |                      |               MIG M. |
+|=========================================+======================+======================|
+|   0  Tesla V100-SXM2-32GB           On  | 00000000:3B:00.0 Off |                    0 |
+| N/A   35C    P0              43W / 300W |      0MiB / 32768MiB |      0%      Default |
+|                                         |                      |                  N/A |
++-----------------------------------------+----------------------+----------------------+
+                                                                                         
++---------------------------------------------------------------------------------------+
+| Processes:                                                                            |
+|  GPU   GI   CI        PID   Type   Process name                            GPU Memory |
+|        ID   ID                                                             Usage      |
+|=======================================================================================|
+|  No running processes found                                                           |
++---------------------------------------------------------------------------------------+
+device: cuda
+photos: train 33449, val 3725, test 91
+epoch   1 | train loss 0.986 acc 0.517 | val loss 0.960 acc 0.559 | lr 0.00100 | 526.3s
+epoch   2 | train loss 0.941 acc 0.555 | val loss 0.941 acc 0.560 | lr 0.00100 | 15.1s
+epoch   3 | train loss 0.921 acc 0.570 | val loss 0.914 acc 0.580 | lr 0.00100 | 19.0s
+epoch   4 | train loss 0.906 acc 0.579 | val loss 0.919 acc 0.580 | lr 0.00100 | 20.6s
+epoch   5 | train loss 0.895 acc 0.588 | val loss 0.929 acc 0.568 | lr 0.00100 | 20.9s
+epoch   6 | train loss 0.886 acc 0.594 | val loss 0.908 acc 0.582 | lr 0.00100 | 16.4s
+epoch   7 | train loss 0.878 acc 0.598 | val loss 0.910 acc 0.581 | lr 0.00100 | 18.3s
+epoch   8 | train loss 0.866 acc 0.606 | val loss 0.917 acc 0.593 | lr 0.00100 | 17.9s
+epoch   9 | train loss 0.861 acc 0.607 | val loss 0.917 acc 0.573 | lr 0.00100 | 20.2s
+epoch  10 | train loss 0.855 acc 0.614 | val loss 0.884 acc 0.597 | lr 0.00100 | 17.5s
+epoch  11 | train loss 0.849 acc 0.619 | val loss 0.905 acc 0.575 | lr 0.00100 | 16.1s
+epoch  12 | train loss 0.842 acc 0.620 | val loss 0.900 acc 0.581 | lr 0.00100 | 16.6s
+epoch  13 | train loss 0.836 acc 0.621 | val loss 0.892 acc 0.583 | lr 0.00100 | 18.4s
+epoch  14 | train loss 0.831 acc 0.626 | val loss 0.877 acc 0.601 | lr 0.00100 | 20.1s
+epoch  15 | train loss 0.824 acc 0.631 | val loss 0.898 acc 0.594 | lr 0.00100 | 18.1s
+epoch  16 | train loss 0.818 acc 0.631 | val loss 0.924 acc 0.581 | lr 0.00100 | 14.7s
+epoch  17 | train loss 0.814 acc 0.635 | val loss 0.902 acc 0.575 | lr 0.00100 | 15.2s
+epoch  18 | train loss 0.814 acc 0.636 | val loss 0.890 acc 0.575 | lr 0.00100 | 14.1s
+epoch  19 | train loss 0.781 acc 0.654 | val loss 0.892 acc 0.595 | lr 0.00050 | 16.1s
+epoch  20 | train loss 0.775 acc 0.655 | val loss 0.914 acc 0.572 | lr 0.00050 | 16.7s
+epoch  21 | train loss 0.770 acc 0.659 | val loss 0.944 acc 0.585 | lr 0.00050 | 14.7s
+epoch  22 | train loss 0.763 acc 0.664 | val loss 0.902 acc 0.588 | lr 0.00050 | 18.9s
+Val loss hasn't improved for 8 epochs, stopping
+Best epoch: 14 (val loss 0.877)
+Temperature: 1.10, confidence cutoff: 0.65
+
+Test accuracy (all 91 photos): 0.330
+CNN answers 11% of test photos at cutoff 0.65, accuracy on those: 0.5
+Confusion matrix (rows true, columns predicted): ['fair', 'good', 'like_new']
+[[ 8 20  1]
+ [17  8  5]
+ [13  5 14]]
+
+Saved weights to models/condition_cnn_listings.pt and results to results/cnn_listings
